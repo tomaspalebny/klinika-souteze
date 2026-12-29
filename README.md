@@ -1,4 +1,4 @@
-# Klinika soutěže: Případ znovu otevřen
+# Competition Clinic: Případ znovu otevřen
 
 Edukativní hra k předmětu **ESF:MPE_SOE2 Competition Clinic** (ECON MUNI, podzim 2025). Hráč v roli revizního týmu zpětně hodnotí rozhodnuté soutěžní případy: vymezuje trhy, počítá kritickou ztrátu, diversion ratio, UPP/GUPPI, HHI, margin squeeze či markdown práce a obhajuje závěry před protistranou a komisí.
 

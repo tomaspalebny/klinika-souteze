@@ -3,12 +3,12 @@ var HD = '<span class="tag warn">herní data</span>';
 
 /* ===== TÝDEN 1 ===== */
 MISSIONS.push({
- id:'t01', order:1, week:'Týden 1', title:'Kartotéka Kliniky', guest:'Úvodní seminář · M. Kvizda, O. Špetík', tags:['tutoriál','ex post'],
+ id:'t01', order:1, week:'Týden 1', title:'Kartotéka Competition Clinic', guest:'Úvodní seminář · M. Kvizda, O. Špetík', tags:['tutoriál','ex post'],
  budget:6,
- briefing:`<p>Vítej na Klinice. Předmět je postavený na klinické praxi, kterou znáš z práva nebo medicíny: týmy zpětně hodnotí případy, které už rozhodl ÚOHS, PMÚ SR nebo Evropská komise. Výsledkem je zhodnocení dopadů, ověření postupu a případně alternativní řešení.</p>
+ briefing:`<p>Vítej v Competition Clinic. Předmět je postavený na klinické praxi, kterou znáš z práva nebo medicíny: týmy zpětně hodnotí případy, které už rozhodl ÚOHS, PMÚ SR nebo Evropská komise. Výsledkem je zhodnocení dopadů, ověření postupu a případně alternativní řešení.</p>
  <p>Na stole leží čtyři spisy, které v roce 2025 řešily skutečné týmy. Než si vybereš, musíš je správně zařadit a pochopit, co znamená <b>ex post hodnocení</b>.</p>`,
  role:'Nový člen revizního týmu.',
- memo:'„Čtyři spisy, jedna Klinika, nula výmluv. A to OECD čtení není jen do šuplíku.“',
+ memo:'„Čtyři spisy, jedna Competition Clinic, nula výmluv. A to OECD čtení není jen do šuplíku.“',
  goals:['Rozlišit typy soutěžních deliktů ve spisech roku 2025','Pochopit rozdíl mezi ex ante a ex post hodnocením','Naučit se pracovat s omezeným rozpočtem expertiz'],
  source:'Interaktivní osnova MPE_SOE2, týden 1: zadání skupinových projektů a OECD Guide for assessing the impact of competition authorities’ activities.',
  common:[{title:'Seznam spisů 2025', reveal:`<div class="tablewrap"><table><tr><th>Tým</th><th>Spis</th></tr>
@@ -38,8 +38,8 @@ MISSIONS.push({
    explain:'Ex post se tu hodnotí účinnost dobrovolných opatření, ne správnost pokuty. Tým 4 proto ručně sledoval výstupy Merchant Center šest týdnů.'}
  ],
  attack:{who:'Kolega z jiného týmu', text:'„Ex post hodnocení je zbytečné. Když soud rozhodnutí potvrdil, bylo správné, a hotovo.“', options:[
-  {t:'Souhlasím, soudní přezkum je konečný.', ok:false, fb:'Soud přezkoumává zákonnost, ne ekonomické dopady. Klinika se ptá, jestli zásah skutečně pomohl trhu.'},
-  {t:'Soud posuzuje zákonnost a procesní správnost. Ex post hodnocení se ptá, zda zásah zlepšil soutěž a blahobyt, a poskytuje zpětnou vazbu úřadu pro další případy.', ok:true, fb:'Přesně tak. Právě to je smysl spolupráce Kliniky s ÚOHS a PMÚ.'},
+  {t:'Souhlasím, soudní přezkum je konečný.', ok:false, fb:'Soud přezkoumává zákonnost, ne ekonomické dopady. Competition Clinic se ptá, jestli zásah skutečně pomohl trhu.'},
+  {t:'Soud posuzuje zákonnost a procesní správnost. Ex post hodnocení se ptá, zda zásah zlepšil soutěž a blahobyt, a poskytuje zpětnou vazbu úřadu pro další případy.', ok:true, fb:'Přesně tak. Právě to je smysl spolupráce Competition Clinic s ÚOHS a PMÚ.'},
   {t:'Ex post hodnocení slouží hlavně k navýšení pokut.', ok:false, fb:'Ne. Jde o učení se z rozhodnutí, nikoli o dodatečné sankce.'}]},
  expost:`<p>V lednu 2026 obhajovaly týmy projekty před komisí v přednáškovém sále ÚOHS. Hodnocení: <b>Autobusové stanice B, Electrolux C, Praha–Ostrava A*, Google Merchant Center A</b>. Certifikáty předal předseda ÚOHS. Rozdíl mezi A a C nebyl v pracovitosti, ale v <b>kauzální identifikaci</b> a v tom, jak týmy pojmenovaly limity svých dat.</p>`,
  commission:{who:'Předseda komise', text:'Proč myslíš, že projekt Electrolux dostal C, přestože zjistil pokles cen o zhruba 10 % krátkodobě a 21 % dlouhodobě?', options:[

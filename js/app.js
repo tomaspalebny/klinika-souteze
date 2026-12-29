@@ -1,4 +1,4 @@
-/* Klinika soutěže – herní engine */
+/* Competition Clinic – herní engine */
 (function(){
 'use strict';
 /* deterministické míchání možností, aby správná odpověď nebyla vždy na stejném místě */
@@ -27,7 +27,7 @@ const ROLES = {
   urad:{name:'Úřad (ÚOHS / PMÚ)', bonus:'+2 kredibility navíc za každou správnou kartu komise', view:'Díváš se na spis očima úřadu: rozhodnutí musí obstát u soudu i u veřejnosti.'},
   advokat:{name:'Advokátní kancelář', bonus:'+2 kredibility navíc za každou správnou odpověď protistraně', view:'Díváš se na spis očima obhajoby: hledáš slabá místa v důkazech a metodě.'},
   poradce:{name:'Ekonomická poradenská firma', bonus:'+1 bod rozpočtu expertiz v každé misi', view:'Díváš se na spis očima poradce: data a metoda jsou tvoje řemeslo.'},
-  klinika:{name:'Klinika (nezávislý revizor)', bonus:'nápověda ubírá jen šestinu bodů místo třetiny', view:'Díváš se na spis jako nezávislý revizor: hledáš, co rozhodnutí skutečně způsobilo.'}
+  klinika:{name:'Competition Clinic (nezávislý revizor)', bonus:'nápověda ubírá jen šestinu bodů místo třetiny', view:'Díváš se na spis jako nezávislý revizor: hledáš, co rozhodnutí skutečně způsobilo.'}
 };
 function role(){ return ROLES[S.role] ? S.role : 'klinika'; }
 function ms(id){ if(!S.missions[id]) S.missions[id] = {phase:0, bought:[], ans:{}, att:null, com:null, done:false, score:0, max:0, eventSeen:false}; return S.missions[id]; }
@@ -79,8 +79,8 @@ function vTitle(){
   <section class="hero">
     <div>
       <div class="kicker">ESF:MPE_SOE2 · Competition Clinic · ECON MUNI</div>
-      <h1>Klinika soutěže: Případ znovu otevřen</h1>
-      <p>Nastupuješ do revizního týmu Kliniky. Úřad, soudy a poradci už rozhodli. Tvým úkolem je spisy znovu otevřít a zjistit, jestli rozhodnutí obstojí: vymezit trh, spočítat, co jde spočítat, odhalit metody, které tiše selhaly, a obhájit závěr před komisí na půdě ÚOHS.</p>
+      <h1>Competition Clinic: Případ znovu otevřen</h1>
+      <p>Nastupuješ do revizního týmu Competition Clinic. Úřad, soudy a poradci už rozhodli. Tvým úkolem je spisy znovu otevřít a zjistit, jestli rozhodnutí obstojí: vymezit trh, spočítat, co jde spočítat, odhalit metody, které tiše selhaly, a obhájit závěr před komisí na půdě ÚOHS.</p>
       <p class="muted">13 týdenních misí podle osnovy podzimu 2025, data z přednášek hostů (Cornerstone Research, Schönherr, ÚOHS, PMÚ SR, Havel &amp; Partners, Skils, BWB) a finále před komisí. Pozor: rozpočet expertiz nikdy nestačí na všechno.</p>
       <form id="start" class="card" style="margin-top:18px">
         <div class="grid g2">
@@ -145,7 +145,7 @@ function vMap(){
     <div style="min-width:240px"><div class="small muted">Uzavřeno ${t.done} z ${M.length}</div><div class="progressbar"><span style="width:${t.done/M.length*100}%"></span></div></div>
   </div>
   <div class="filter" role="group" aria-label="Filtr podle tématu">${['Vše',...Object.keys(TOPICS)].map(k=>`<button class="btn ${(S.filter||'Vše')===k?'':'ghost'}" data-filter="${k}">${k}</button>`).join('')}</div>
-  ${S.guide!==false ? `<div class="guide" role="note"><b>Co teď udělat:</b> ${t.done===0 ? 'klikni na kartu <b>Týden 1 – Kartotéka Kliniky</b> (označená „Začni zde“). Je to krátký tutoriál, který tě naučí ovládání.' : 'otevři další spis. Doporučené pořadí jde po týdnech, ale můžeš si vybrat podle tématu filtrem níže. Finále se otevře po 6 spisech.'} <button class="linkbtn" id="howto">Jak se hraje?</button> <button class="linkbtn" id="noguide">Skrýt průvodce</button></div>` : `<p class="small"><button class="linkbtn" id="yesguide">Zobrazit průvodce</button> · <button class="linkbtn" id="howto">Jak se hraje?</button></p>`}
+  ${S.guide!==false ? `<div class="guide" role="note"><b>Co teď udělat:</b> ${t.done===0 ? 'klikni na kartu <b>Týden 1 – Kartotéka Competition Clinic</b> (označená „Začni zde“). Je to krátký tutoriál, který tě naučí ovládání.' : 'otevři další spis. Doporučené pořadí jde po týdnech, ale můžeš si vybrat podle tématu filtrem níže. Finále se otevře po 6 spisech.'} <button class="linkbtn" id="howto">Jak se hraje?</button> <button class="linkbtn" id="noguide">Skrýt průvodce</button></div>` : `<p class="small"><button class="linkbtn" id="yesguide">Zobrazit průvodce</button> · <button class="linkbtn" id="howto">Jak se hraje?</button></p>`}
   <div class="timeline">
   ${M.filter(m=>!S.filter||S.filter==='Vše'||m.id==='finale'||TOPICS[S.filter].includes(m.id)).map(m=>{ const s=S.missions[m.id]; const locked = m.id==='finale' && !finOpen; const pct = s&&s.done? s.score/Math.max(1,s.max-(s.lockedPts||0))*100 : 0;
     return `<button class="mcard ${s&&s.done?'done':''} ${locked?'locked':''}" data-open="${m.id}" ${locked?'aria-disabled="true"':''}>
@@ -176,7 +176,7 @@ function vMap(){
   document.getElementById('expjson').addEventListener('click',()=>download('klinika-postup.json', JSON.stringify(S,null,1), 'application/json'));
   document.getElementById('impjson').addEventListener('click',()=>document.getElementById('impfile').click());
   document.getElementById('impfile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
-    r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d || typeof d!=='object' || !d.missions) throw 0; S=Object.assign(fresh(),d); S.started=true; save(); toast('Postup načten.'); go('map'); }catch(err){ toast('Soubor není platný postup Kliniky.'); } };
+    r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d || typeof d!=='object' || !d.missions) throw 0; S=Object.assign(fresh(),d); S.started=true; save(); toast('Postup načten.'); go('map'); }catch(err){ toast('Soubor není platný postup Competition Clinic.'); } };
     r.readAsText(f); e.target.value=''; });
   document.getElementById('reset').addEventListener('click',()=>{
     modal(`<h2>Začít znovu?</h2><p>Smaže se veškerý postup kampaně v tomto prohlížeči.</p><div class="row"><button class="btn red" id="doreset">Smazat a začít znovu</button></div>`);
@@ -438,7 +438,7 @@ function download(name, text, type){
 const strip = h => String(h).replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
 function exportMission(m,s){
   const L = [];
-  L.push(`Klinika soutěže – shrnutí spisu`, `${m.week}: ${m.title} (${m.guest})`, `Revizor: ${S.name}${S.team?' / tým '+S.team:''} · role: ${ROLES[role()].name}`, '');
+  L.push(`Competition Clinic – shrnutí spisu`, `${m.week}: ${m.title} (${m.guest})`, `Revizor: ${S.name}${S.team?' / tým '+S.team:''} · role: ${ROLES[role()].name}`, '');
   L.push(`Skóre: ${s.score} / ${s.max} (odemčené úlohy ${fmt(s.score/Math.max(1,s.max-(s.lockedPts||0))*100,0)} %)`);
   L.push(`Koupené expertizy: ${s.bought.map(id=>(m.expertises.find(e=>e.id===id)||{}).name).join(', ') || '–'}`, '');
   m.tasks.forEach((t,i)=>{ const a=s.ans[t.id]||{}; const locked = t.needs && !s.bought.includes(t.needs);
@@ -466,7 +466,7 @@ function bindTools(root, pfx){
   root.querySelectorAll(`[data-${pfx}t]`).forEach(inp=>inp.addEventListener('input',()=>upd(+inp.getAttribute(`data-${pfx}t`))));
 }
 function vTools(){
-  app.innerHTML = `<h1>Kalkulačky Kliniky</h1><p class="muted">Pracovní nástroje k misím. Stejné kalkulačky otevřeš i přímo v misi tlačítkem „Kalkulačky“ v datové místnosti. Komise hodnotí hlavně to, jestli víš, kdy který nástroj selhává.</p>${toolsHtml('p')}`;
+  app.innerHTML = `<h1>Kalkulačky Competition Clinic</h1><p class="muted">Pracovní nástroje k misím. Stejné kalkulačky otevřeš i přímo v misi tlačítkem „Kalkulačky“ v datové místnosti. Komise hodnotí hlavně to, jestli víš, kdy který nástroj selhává.</p>${toolsHtml('p')}`;
   bindTools(app,'p');
 }
 function openCalcDrawer(first){
@@ -494,7 +494,7 @@ function vHelp(){
    <div class="card"><h3>Smysl hry</h3><p>Hra kopíruje klinickou metodu předmětu Competition Clinic: nevyšetřuješ nový případ, ale zpětně reviduješ rozhodnutí úřadů a soudů. Ověřuješ vymezení trhu, metody, procesní obhajitelnost a skutečné dopady.</p>
    <p>Každý spis má šest fází: briefing, nákup expertiz, analýzu v datové místnosti, útok protistrany, obálku „Co se stalo potom“ s kartou komise a verdikt.</p></div>
    <div class="card"><h3>Body a kredibilita</h3><ul style="padding-left:18px;margin:0">
-   <li>Úloha napoprvé = plné body, napodruhé = polovina, nápověda ubírá třetinu bodů (v roli Klinika jen šestinu).</li>
+   <li>Úloha napoprvé = plné body, napodruhé = polovina, nápověda ubírá třetinu bodů (v roli Competition Clinic jen šestinu).</li>
    <li>Hvězdičky, průběžná známka i certifikát se počítají z odemčených úloh: nekoupená expertiza tě nepoškodí v procentech, jen přijdeš o body.</li>
    <li>Volitelný režim Rychlý soud dá na analýzu každého spisu 60 minut, stejně jako ukázkové kolo v semináři.</li>
    <li>Rozpočet expertiz (obvykle 12 b.) nestačí na všechno. Nekoupená expertiza zamkne úlohy.</li>
@@ -523,7 +523,7 @@ function vCert(){
   const fin = S.missions.finale;
   if(!fin || !fin.done){ go('map'); return; }
   app.innerHTML = `<div class="cert">
-    <div class="kicker mono small" style="color:var(--stamp)">Úřad Kliniky soutěže · Brno</div>
+    <div class="kicker mono small" style="color:var(--stamp)">Competition Clinic · ECON MUNI</div>
     <h1>Certifikát o absolvování revizní praxe</h1>
     <p style="margin:0 auto">Tímto se potvrzuje, že</p>
     <h2 style="margin:10px 0">${esc(S.name)}${S.team?` <span class="muted" style="font-size:1rem">(${esc(S.team)})</span>`:''}</h2>
@@ -562,7 +562,7 @@ function vCert(){
   renderPeer();
   document.getElementById('addp').addEventListener('click',()=>{ if(S.peer.length>=6){ toast('Tým má nejvýš 6 členů.'); return; } S.peer.push({n:'',r:''}); save(); renderPeer(); });
   document.getElementById('expc').addEventListener('click',()=>{
-    const L=['Klinika soutěže – výsledky kampaně', `${S.name}${S.team?' / tým '+S.team:''} · role: ${ROLES[role()].name}`, `Body: ${t.sc}/${t.mx} · kredibilita ${S.cred} · herní známka ${g}`, '', 'Spisy:'];
+    const L=['Competition Clinic – výsledky kampaně', `${S.name}${S.team?' / tým '+S.team:''} · role: ${ROLES[role()].name}`, `Body: ${t.sc}/${t.mx} · kredibilita ${S.cred} · herní známka ${g}`, '', 'Spisy:'];
     M.forEach(m=>{ const s=S.missions[m.id]; L.push(`- ${m.week} ${m.title}: ${s&&s.done? s.score+'/'+s.max : 'neuzavřeno'}`); });
     L.push('', 'Anketní lístek:'); S.peer.forEach(p=>L.push(`- ${p.n||'(bez jména)'}: ${p.r||'–'}`));
     L.push('', 'Herní hodnocení nenahrazuje hodnocení předmětu A–F.');
