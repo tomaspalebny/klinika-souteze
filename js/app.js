@@ -258,9 +258,11 @@ function startTimer(m,s,P){
   if(!s.deadline && s.pausedLeft==null){ s.deadline = Date.now() + 60*60*1000; save(); }
   const box=document.createElement('div'); box.className='timer'; box.setAttribute('role','timer'); document.getElementById('phase').prepend(box);
   const fmtT = left => { const mm=Math.floor(left/60000), ss=Math.floor(left/1000)%60; return `${mm}:${String(ss).padStart(2,'0')}`; };
-  const paint = (left, paused) => { box.innerHTML = `Rychlý soud: <b class="mono">${fmtT(left)}</b> ${paused?'(pauza)':'do jednání'} <button class="tbtn" data-tp>${paused?'Pokračovat':'Pauza'}</button><button class="tbtn" data-tr>Reset</button>`; box.classList.toggle('late', left<5*60000 && !paused);
-    box.querySelector('[data-tp]').onclick = ()=>{ if(s.pausedLeft!=null){ s.deadline = Date.now()+s.pausedLeft; delete s.pausedLeft; save(); run(); } else { s.pausedLeft = Math.max(0, s.deadline-Date.now()); delete s.deadline; save(); stopTimer(); paint(s.pausedLeft, true); } };
-    box.querySelector('[data-tr]').onclick = ()=>{ delete s.pausedLeft; s.deadline = Date.now()+60*60*1000; save(); toast('Časovač nastaven znovu na 60 minut.'); run(); }; };
+  box.innerHTML = `Rychlý soud: <b class="mono" data-tt></b> <span data-ts></span> <button class="tbtn" data-tp></button><button class="tbtn" data-tr>Reset</button>`;
+  const tt=box.querySelector('[data-tt]'), ts=box.querySelector('[data-ts]'), tp=box.querySelector('[data-tp]');
+  const paint = (left, paused) => { tt.textContent = fmtT(left); ts.textContent = paused?'(pauza)':'do jednání'; tp.textContent = paused?'Pokračovat':'Pauza'; box.classList.toggle('late', left<5*60000 && !paused); };
+  tp.addEventListener('click', ()=>{ if(s.pausedLeft!=null){ s.deadline = Date.now()+s.pausedLeft; delete s.pausedLeft; save(); run(); } else { s.pausedLeft = Math.max(0, s.deadline-Date.now()); delete s.deadline; save(); stopTimer(); paint(s.pausedLeft, true); } });
+  box.querySelector('[data-tr]').addEventListener('click', ()=>{ delete s.pausedLeft; s.deadline = Date.now()+60*60*1000; save(); toast('Časovač nastaven znovu na 60 minut.'); run(); });
   const tick=()=>{ const left=s.deadline-Date.now(); if(left<=0){ stopTimer(); box.textContent='Čas vypršel'; delete s.deadline; modal('<h2>Čas vypršel</h2><p>Soud nečeká. Nedokončené úlohy se hodnotí nulou a spis jde k protistraně.</p>'); next(m,s); return; }
     if(Math.floor(left/1000)!==tick.last){ tick.last=Math.floor(left/1000); paint(left,false); } };
   const run = ()=>{ stopTimer(); tick.last=null; tick(); timerId=setInterval(tick,1000); };
