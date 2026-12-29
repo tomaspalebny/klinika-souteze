@@ -382,9 +382,15 @@ function choiceBlock(cfg, saved, onPick){
     return `<button class="opt ${c}" data-pick="${i}" ${saved!=null?'disabled':''}><span>${o.t}</span></button>`; }).join('')}</div>
     ${saved!=null?`<div class="feedback ${cfg.options[saved].ok?'ok':'bad'}">${cfg.options[saved].fb}</div>`:''}`;
 }
+function ctxHtml(id, key, who){
+  const C = window.CONTEXT || {}; const c = C[id] && C[id][key]; const W = (C._who||{});
+  const wk = who ? Object.keys(W).find(k=>who.indexOf(k)===0) : null;
+  if(!c && !wk) return '';
+  return `<div class="ctx">${wk?`<p class="small"><b>Kdo to je:</b> ${W[wk]}.</p>`:''}${c?`<p class="small"><b>O co jde:</b> ${c}</p>`:''}</div>`;
+}
 function phAttack(m,s,P){
   const A = m.attack;
-  P.innerHTML = `<div class="card attack"><span class="tag warn">Protistrana</span><h2 style="margin-top:8px">${esc(A.who)}</h2><div class="memo">${A.text}</div><h3>Jak odpovíš?</h3><div id="ch">${choiceBlock(A, s.att)}</div>
+  P.innerHTML = `<div class="card attack"><span class="tag warn">Protistrana</span><h2 style="margin-top:8px">${esc(A.who)}</h2><p class="small muted">Protistrana je druhá strana sporu: napadne tvůj závěr. Vyber odpověď, která podle tebe nejlépe obstojí.</p>${ctxHtml(m.id,'att',A.who)}<div class="memo">${A.text}</div><h3>Jak odpovíš?</h3><div id="ch">${choiceBlock(A, s.att)}</div>
     ${s.att!=null?`<div class="row" style="margin-top:14px"><button class="btn red" id="nx">Otevřít obálku „Co se stalo potom“ →</button></div>`:''}</div>`;
   P.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{ const i=+b.dataset.pick; s.att=i; cred(A.options[i].ok?(role()==='advokat'?7:5):-5, s); save(); phAttack(m,s,P); hud(); }));
   const nx=P.querySelector('#nx'); if(nx) nx.addEventListener('click',()=>next(m,s));
@@ -392,7 +398,7 @@ function phAttack(m,s,P){
 function phExpost(m,s,P){
   const C = m.commission;
   P.innerHTML = `<div class="envelope"><span class="seal stamp">Ex post</span><h2>Co se stalo potom</h2>${m.expost}</div>
-  ${C?`<div class="card" style="margin-top:18px"><span class="tag red">Karta komise</span><h2 style="margin-top:8px">${esc(C.who)}</h2><p>${C.text}</p>${choiceBlock(C, s.com)}</div>`:''}
+  ${C?`<div class="card" style="margin-top:18px"><span class="tag red">Karta komise</span><h2 style="margin-top:8px">${esc(C.who)}</h2><p class="small muted">Karta komise napodobuje otázky skutečné hodnoticí komise, před kterou studenti obhajují projekty. Vychází z výtek k projektům roku 2025.</p>${ctxHtml(m.id,'com',C.who)}<p><b>${C.text}</b></p>${choiceBlock(C, s.com)}</div>`:''}
   ${(s.com!=null||!C)?`<div class="row" style="margin-top:16px"><button class="btn red" id="nx">Vynést verdikt a uzavřít spis →</button></div>`:''}`;
   P.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{ const i=+b.dataset.pick; s.com=i; cred(C.options[i].ok?(role()==='urad'?7:5):-5, s); save(); phExpost(m,s,P); hud(); }));
   const nx=P.querySelector('#nx'); if(nx) nx.addEventListener('click',()=>{ finish(m,s); next(m,s); });

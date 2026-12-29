@@ -183,3 +183,5 @@ ul.check li{border:1px solid var(--line);border-radius:8px;padding:8px 10px;back
 .guide{background:var(--blue-soft);border:1px solid #bccde2;border-left:5px solid var(--blue);border-radius:var(--r);padding:12px 16px;margin:0 0 16px;color:#1d3757}
 .linkbtn{background:none;border:0;color:var(--blue);text-decoration:underline;padding:0 4px;font:inherit}
 .howto{padding-left:20px;display:grid;gap:8px}
+.ctx{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0}
+.ctx p{margin:0 0 4px}.ctx p:last-child{margin:0}
