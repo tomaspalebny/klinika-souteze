@@ -12,6 +12,7 @@ window.MISSIONS.forEach(m=>{
 });
 const M = window.MISSIONS.slice().sort((a,b)=>a.order-b.order);
 const byId = Object.fromEntries(M.map(m=>[m.id,m]));
+const TOPICS = {'Relevantní trh':['t02','t05','t13','t10'], 'Fúze':['t03','t11','t13'], 'Dohody a RPM':['t01','t06','t09','t12'], 'Dominance':['t01','t04','t05','t08'], 'Trh práce':['t10'], 'Metodika a ex post':['t01','t02','t07','t08']};
 const LIB = window.LIBRARY || [];
 const KEY = 'klinika-soutez-v1';
 const app = document.getElementById('app');
@@ -126,8 +127,9 @@ function vMap(){
       <p class="muted" style="margin:.4em 0 0">Doporučené pořadí odpovídá týdnům osnovy, ale spisy můžeš otevírat v libovolném pořadí. Finále před komisí se otevře po uzavření alespoň 6 spisů.</p></div>
     <div style="min-width:240px"><div class="small muted">Uzavřeno ${t.done} z ${M.length}</div><div class="progressbar"><span style="width:${t.done/M.length*100}%"></span></div></div>
   </div>
+  <div class="filter" role="group" aria-label="Filtr podle tématu">${['Vše',...Object.keys(TOPICS)].map(k=>`<button class="btn ${(S.filter||'Vše')===k?'':'ghost'}" data-filter="${k}">${k}</button>`).join('')}</div>
   <div class="timeline">
-  ${M.map(m=>{ const s=S.missions[m.id]; const locked = m.id==='finale' && !finOpen; const pct = s&&s.done? s.score/Math.max(1,s.max-(s.lockedPts||0))*100 : 0;
+  ${M.filter(m=>!S.filter||S.filter==='Vše'||m.id==='finale'||TOPICS[S.filter].includes(m.id)).map(m=>{ const s=S.missions[m.id]; const locked = m.id==='finale' && !finOpen; const pct = s&&s.done? s.score/Math.max(1,s.max-(s.lockedPts||0))*100 : 0;
     return `<button class="mcard ${s&&s.done?'done':''} ${locked?'locked':''}" data-open="${m.id}" ${locked?'aria-disabled="true"':''}>
       ${s&&s.done?`<span class="done-stamp stamp ok" style="font-size:.7rem">Uzavřeno</span>`:''}
       <span class="wk">${esc(m.week)}</span>
@@ -144,7 +146,8 @@ function vMap(){
   app.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{
     const id=b.dataset.open; if(id==='finale' && !finOpen){ toast('Komise čeká, až uzavřeš alespoň 6 spisů.'); return; } go('mission', id);
   }));
-  document.getElementById('rapid').addEventListener('change',e=>{ S.rapid=e.target.checked; save(); toast(S.rapid?'Rychlý soud zapnut: 60 minut na analýzu spisu.':'Rychlý soud vypnut.'); });
+  app.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{ S.filter=b.dataset.filter; save(); render(); }));
+  document.getElementById('rapid').addEventListener('change',e=>{ S.rapid=e.target.checked; Object.values(S.missions).forEach(x=>{ delete x.deadline; delete x.pausedLeft; }); save(); toast(S.rapid?'Rychlý soud zapnut: 60 minut na analýzu spisu.':'Rychlý soud vypnut.'); });
   document.getElementById('chrole').addEventListener('click',()=>{
     modal(`<h2>Změnit roli</h2><p class="small muted">Bonus platí pro další akce. Body z uzavřených spisů se nemění.</p><div class="opts">${Object.entries(ROLES).map(([k,r])=>`<button class="opt ${role()===k?'sel':''}" data-role="${k}"><span><b>${r.name}</b><br><span class="small muted">${r.bonus}</span></span></button>`).join('')}</div>`);
     document.querySelectorAll('[data-role]').forEach(b=>b.addEventListener('click',()=>{ S.role=b.dataset.role; save(); document.getElementById('modal').hidden=true; toast('Role: '+ROLES[S.role].name); render(); }));
@@ -153,7 +156,7 @@ function vMap(){
   document.getElementById('impjson').addEventListener('click',()=>document.getElementById('impfile').click());
   document.getElementById('impfile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
     r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d || typeof d!=='object' || !d.missions) throw 0; S=Object.assign(fresh(),d); S.started=true; save(); toast('Postup načten.'); go('map'); }catch(err){ toast('Soubor není platný postup Kliniky.'); } };
-    r.readAsText(f); });
+    r.readAsText(f); e.target.value=''; });
   document.getElementById('reset').addEventListener('click',()=>{
     modal(`<h2>Začít znovu?</h2><p>Smaže se veškerý postup kampaně v tomto prohlížeči.</p><div class="row"><button class="btn red" id="doreset">Smazat a začít znovu</button></div>`);
     document.getElementById('doreset').addEventListener('click',()=>{ S=fresh(); save(); document.getElementById('modal').hidden=true; go('title'); });
@@ -252,11 +255,16 @@ let timerId=null;
 function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
 function startTimer(m,s,P){
   stopTimer(); if(!S.rapid) return;
-  if(!s.deadline){ s.deadline = Date.now() + 60*60*1000; save(); }
+  if(!s.deadline && s.pausedLeft==null){ s.deadline = Date.now() + 60*60*1000; save(); }
   const box=document.createElement('div'); box.className='timer'; box.setAttribute('role','timer'); document.getElementById('phase').prepend(box);
-  const tick=()=>{ const left=s.deadline-Date.now(); if(left<=0){ stopTimer(); box.textContent='Čas vypršel'; modal('<h2>Čas vypršel</h2><p>Soud nečeká. Nedokončené úlohy se hodnotí nulou a spis jde k protistraně.</p>'); next(m,s); return; }
-    const mm=Math.floor(left/60000), ss=Math.floor(left/1000)%60; box.innerHTML=`Rychlý soud: <b class="mono">${mm}:${String(ss).padStart(2,'0')}</b> do jednání`; box.classList.toggle('late', left<5*60000); };
-  tick(); timerId=setInterval(tick,1000);
+  const fmtT = left => { const mm=Math.floor(left/60000), ss=Math.floor(left/1000)%60; return `${mm}:${String(ss).padStart(2,'0')}`; };
+  const paint = (left, paused) => { box.innerHTML = `Rychlý soud: <b class="mono">${fmtT(left)}</b> ${paused?'(pauza)':'do jednání'} <button class="tbtn" data-tp>${paused?'Pokračovat':'Pauza'}</button><button class="tbtn" data-tr>Reset</button>`; box.classList.toggle('late', left<5*60000 && !paused);
+    box.querySelector('[data-tp]').onclick = ()=>{ if(s.pausedLeft!=null){ s.deadline = Date.now()+s.pausedLeft; delete s.pausedLeft; save(); run(); } else { s.pausedLeft = Math.max(0, s.deadline-Date.now()); delete s.deadline; save(); stopTimer(); paint(s.pausedLeft, true); } };
+    box.querySelector('[data-tr]').onclick = ()=>{ delete s.pausedLeft; s.deadline = Date.now()+60*60*1000; save(); toast('Časovač nastaven znovu na 60 minut.'); run(); }; };
+  const tick=()=>{ const left=s.deadline-Date.now(); if(left<=0){ stopTimer(); box.textContent='Čas vypršel'; delete s.deadline; modal('<h2>Čas vypršel</h2><p>Soud nečeká. Nedokončené úlohy se hodnotí nulou a spis jde k protistraně.</p>'); next(m,s); return; }
+    if(Math.floor(left/1000)!==tick.last){ tick.last=Math.floor(left/1000); paint(left,false); } };
+  const run = ()=>{ stopTimer(); tick.last=null; tick(); timerId=setInterval(tick,1000); };
+  if(s.pausedLeft!=null) paint(s.pausedLeft, true); else run();
 }
 function docHtml(d, common){
   return `<div class="doc"><h4>${common?'<span class="tag">Spis</span>':'<span class="tag ok">Expertiza</span>'} ${esc(d.title||d.name)}</h4>${d.reveal}</div>`;
@@ -491,9 +499,13 @@ function vCert(){
     <div style="margin:22px 0"><span class="stamp ${adj>=50?'ok':''}" style="font-size:2.4rem;padding:8px 26px">${g}</span></div>
     <p class="small muted" style="margin:0 auto">Herní hodnocení (podíl bodů upravený o kredibilitu ±5 p. b.). Nenahrazuje hodnocení předmětu, které uděluje garant na základě projektu, prezentace a diskuse s komisí.</p>
   </div>
-  <div class="card" style="margin-top:18px"><h3>Přehled spisů</h3><div class="tablewrap"><table><tr><th>Spis</th><th class="n">Body</th><th class="n">%</th></tr>
-   ${M.map(m=>{const s=S.missions[m.id]; return `<tr><td>${esc(m.week)} – ${esc(m.title)}</td><td class="n">${s&&s.done?s.score+'/'+s.max:'–'}</td><td class="n">${s&&s.done?fmt(s.score/s.max*100,0):'–'}</td></tr>`}).join('')}
+  <div class="card" style="margin-top:18px"><h3>Přehled spisů</h3><div class="tablewrap"><table><tr><th>Spis</th><th class="n">Body / odemčené maximum</th><th class="n">% z odemčených</th><th class="n">Zamčeno</th></tr>
+   ${M.map(m=>{const s=S.missions[m.id]; const um = s&&s.done? s.max-(s.lockedPts||0) : 0; return `<tr><td>${esc(m.week)} – ${esc(m.title)}</td><td class="n">${s&&s.done?s.score+'/'+um:'–'}</td><td class="n">${s&&s.done?fmt(s.score/Math.max(1,um)*100,0):'–'}</td><td class="n">${s&&s.done?(s.lockedPts||0)+' b.':'–'}</td></tr>`}).join('')}
   </table></div></div>
+  <div class="card" style="margin-top:18px"><h3>Co si odnést ke zkoušce</h3>
+   ${(()=>{ const weak = M.filter(m=>{ const st=S.missions[m.id]; if(!st||!st.done) return false; const a = m.attack && st.att!=null && !m.attack.options[st.att].ok; const c = m.commission && st.com!=null && !m.commission.options[st.com].ok; const pc = st.score/Math.max(1,st.max-(st.lockedPts||0)) < .7; return a||c||pc; });
+     return weak.length ? `<p class="small">Spisy, kde jsi neobstál(a) u protistrany nebo komise, nebo máš méně než 70 % z odemčených úloh. Projdi si je znovu:</p><ul class="check">${weak.map(m=>{ const st=S.missions[m.id]; const why=[]; if(m.attack&&st.att!=null&&!m.attack.options[st.att].ok) why.push('protistrana'); if(m.commission&&st.com!=null&&!m.commission.options[st.com].ok) why.push('komise'); if(st.score/Math.max(1,st.max-(st.lockedPts||0))<.7) why.push('úlohy pod 70 %'); return `<li><label><input type="checkbox"> <b>${esc(m.week)} – ${esc(m.title)}</b> <span class="small muted">(${why.join(', ')})</span><br><span class="small">${m.takeaway||''}</span></label></li>`; }).join('')}</ul>` : '<p class="small">Žádné slabé místo: u protistrany i komise jsi všude obstál(a) a máš alespoň 70 % z odemčených úloh. Ke zkoušce si zopakuj hlavně vlastní projekt.</p>'; })()}
+  </div>
   <div class="card" style="margin-top:18px"><h3>Výtky komise 2025, které jsi odvrátil(a)</h3>
    <p class="small muted">Karty komise jsou postavené na skutečných výtkách k projektům roku 2025. Zelená = v kampani jsi obstál(a).</p>
    <div class="tablewrap"><table><tr><th>Spis</th><th>Výtka / otázka komise</th><th class="n">Výsledek</th></tr>
@@ -503,8 +515,9 @@ function vCert(){
   <div class="card" style="margin-top:18px"><h3>Anketní lístek spolupráce (týmový režim)</h3>
    <p class="small">Simulace podmínky ze sylabu: každý člen týmu anonymně hodnotí ostatní 0–5 body. Při opakovaném hodnocení 0 nebo 1 bod se konečná známka člena sníží o 1–2 stupně oproti známce projektu. Zde: dvě taková hodnocení = −1 stupeň, tři a více = −2 stupně.</p>
    <div id="peer"></div>
-   <div class="row" style="margin-top:10px"><button class="btn ghost" id="addp">Přidat člena</button><button class="btn" id="expc">Export výsledků</button></div></div>
-  <div class="row" style="margin-top:16px"><button class="btn" data-go="map">Zpět na spisy</button></div>`;
+   <div class="row noprint" style="margin-top:10px"><button class="btn ghost" id="addp">Přidat člena</button><button class="btn" id="expc">Export výsledků</button></div></div>
+  <div class="row noprint" style="margin-top:16px"><button class="btn" data-go="map">Zpět na spisy</button><button class="btn ghost" id="print">Tisk / uložit jako PDF</button></div>`;
+  document.getElementById('print').addEventListener('click',()=>{ try{ window.print(); }catch(e){ toast('Tisk není v tomto prostředí dostupný. Použij Ctrl+P.'); } });
   const G='ABCDEF';
   if(!S.peer || !S.peer.length) S.peer = [{n:S.name, r:''}];
   const renderPeer = ()=>{

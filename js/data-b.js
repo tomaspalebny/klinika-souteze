@@ -2,7 +2,7 @@ function darkChart(){
   const d=[['02/20',5,5],['08/20',25,22],['02/21',25,13],['08/21',71,59],['02/22',100,91],['08/22',90,70]];
   const W=300,H=150,bw=34; let g='';
   d.forEach((r,i)=>{ const p=r[2]/r[1], h=p*110, x=20+i*46; g+=`<rect x="${x}" y="${125-h}" width="${bw}" height="${h}" fill="${p<.6?'#9a6a12':'#a8322a'}" rx="3"/><text x="${x+bw/2}" y="${120-h}" text-anchor="middle" font-size="10" fill="#1c2633">${(p*100).toFixed(1).replace('.',',').replace(',0','')} %</text><text x="${x+bw/2}" y="140" text-anchor="middle" font-size="9" fill="#4a5566">${r[0]}</text><text x="${x+bw/2}" y="150" text-anchor="middle" font-size="8" fill="#7a8394">n=${r[1]}</text>`; });
-  return `<svg viewBox="0 0 ${W} ${H+4}" role="img" aria-label="Podíl vlastních výskytů v jiné formě podle období" style="width:100%;max-width:420px;display:block;margin:10px auto 0"><line x1="14" y1="125" x2="${W-6}" y2="125" stroke="#d8d0bd"/>${g}</svg><p class="small muted" style="text-align:center">Podíl vlastních výskytů v jiné formě. Pozor na malé n v roce 2020.</p>`;
+  return `<svg viewBox="0 0 ${W} ${H+12}" role="img" aria-label="Podíl vlastních výskytů v jiné formě podle období" style="width:100%;max-width:420px;display:block;margin:10px auto 0"><line x1="14" y1="125" x2="${W-6}" y2="125" stroke="#d8d0bd"/>${g}</svg><p class="small muted" style="text-align:center">Podíl vlastních výskytů v jiné formě. Pozor na malé n v roce 2020.</p>`;
 }
 /* ===== TÝDEN 6 ===== */
 MISSIONS.push({
