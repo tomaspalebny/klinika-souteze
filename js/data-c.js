@@ -1,6 +1,6 @@
 /* ===== TÝDEN 11 ===== */
 MISSIONS.push({
- id:'t11', order:11, week:'Týden 11', title:'Notifikace: fáze I, nebo fáze II?', guest:'Robert Neruda · Havel & Partners', tags:['fúze','HHI','GUPPI','závazky'],
+ id:'t11', calc:[3,2], order:11, week:'Týden 11', title:'Notifikace: fáze I, nebo fáze II?', guest:'Robert Neruda · Havel & Partners', tags:['fúze','HHI','GUPPI','závazky'],
  budget:10,
  event:{title:'Host je online', text:'Seminář proběhl online a slidy nejsou v osnově. Spis je proto postaven na nástrojích z týdnů 2, 3 a 13. Čísla jsou herní data.', effect:{}},
  briefing:`<p>Klient, regionální řetězec lékáren <b>MedPlus</b> (podíl 25 %), kupuje konkurenta <b>Zdravá lékárna</b> (15 %). Další hráči mají 30 %, 20 % a 10 %. ${HD}</p>
@@ -89,7 +89,7 @@ MISSIONS.push({
 
 /* ===== TÝDEN 13 ===== */
 MISSIONS.push({
- id:'t13', order:13, week:'Týden 13', title:'Spádová oblast', guest:'Moritz Schwarz · BWB & Universität Wien', tags:['lokální trhy','catchment area','fúze'],
+ id:'t13', calc:[3], order:13, week:'Týden 13', title:'Spádová oblast', guest:'Moritz Schwarz · BWB & Universität Wien', tags:['lokální trhy','catchment area','fúze'],
  budget:10,
  briefing:`<p>Mnoho trhů je lokálních: suroviny jako dřevo a cement, denní potřeby jako čerpací stanice, potraviny, bankomaty. Analýza „shora“ (národní podíly) je příliš nepřesná a hrozí falešně negativní závěry. Hlavním nástrojem je <b>spádová oblast</b> (catchment area): polygon kolem výchozího bodu, který zahrnuje všechna „relevantní“ místa.</p>
  <p>Řetězec čerpacích stanic <b>Alpa</b> kupuje stanice řetězce <b>Benz</b> v jednom regionu. Posuď lokální dopad. ${HD}</p>`,
@@ -171,7 +171,7 @@ window.LIBRARY = [
  {cat:'Metody', name:'Test AEC a margin squeeze', text:'Stejně efektivní konkurent: pokryje rozdíl mezi maloobchodní cenou dominantu a jeho velkoobchodní cenou vstupu náklady navazující úrovně?'},
  {cat:'Metody', name:'AVC, AAC, LRAIC', text:'Průměrné variabilní, průměrné vyhnutelné a dlouhodobé průměrné přírůstkové náklady – měřítka v testech predace.'},
  {cat:'Metody', name:'Difference-in-differences', text:'Srovnání změny u zasažené skupiny se změnou u kontrolní skupiny. Odstraňuje společné šoky (inflace, poptávka).'},
- {cat:'Metody', name:'Markdown práce', text:'MRPL / w. Z produkční funkce: μl = θl · PQ / wL · 1/μm. Odpovídá 1 + 1/ε, kde ε je elasticita nabídky práce firmě.'},
+ {cat:'Metody', name:'Markdown práce', text:'MRPL / w. Z produkční funkce: μl = θl · PQ / wL · 1/μm. Odpovídá 1 + 1/ε, kde ε je elasticita nabídky práce firmě. Značení: PDF PMÚ zapisuje markdown jako e + 1, kde e = 1/ε je inverzní elasticita; ve hře i v kalkulačce používáme ε.'},
  {cat:'Metody', name:'Spádová oblast (catchment area)', text:'Polygon kolem prodejny nebo zákazníka (radius, izochrony, NUTS). Kritické oblasti podle prahů podílu a přírůstku.'},
  {cat:'Judikatura', name:'United Brands (27/76)', text:'Excesivní cena: nepřiměřená vůči ekonomické hodnotě; dvoustupňový test (cena vs. náklady, nepřiměřenost sama o sobě nebo vůči konkurenci).'},
  {cat:'Judikatura', name:'AKZO (C-62/86)', text:'Cena pod AVC je presumována jako zneužívající; mezi AVC a ATC, je-li součástí plánu vyloučit konkurenta.'},
@@ -232,23 +232,23 @@ window.TOOLS = [
 window.WIDGETS = {
  lindau(root){
   // Schematický (fiktivní) náčrt: vzdálenost od středu = minuty jízdy, úhel je jen ilustrativní.
-  const st=[{n:'Benz Lindau (cíl)',o:'Benz',t:0,r:4,a:0},{n:'Alpa Nord',o:'Alpa',t:6,r:5,a:-60},{n:'Alpa Hafen',o:'Alpa',t:12,r:3,a:150},{n:'Benz Ost',o:'Benz',t:15,r:2,a:20},{n:'Shell Wangen',o:'Shell',t:14,r:4,a:110},{n:'Jet Autobahn',o:'Jet',t:9,r:2,a:-150,hw:true}];
+  const st=[{n:'Benz Lindau (cíl)',o:'Benz',t:0,r:4,a:0,lx:-12,ly:18,an:'end'},{n:'Alpa Nord',o:'Alpa',t:6,r:5,a:-20,lx:14,ly:4,an:'start'},{n:'Alpa Hafen',o:'Alpa',t:12,r:3,a:150,lx:-12,ly:4,an:'end'},{n:'Benz Ost',o:'Benz',t:15,r:2,a:20,lx:10,ly:4,an:'start'},{n:'Shell Wangen',o:'Shell',t:14,r:4,a:110,lx:12,ly:4,an:'start'},{n:'Jet (protisměr)',o:'Jet',t:9,r:2,a:-110,hw:true,lx:10,ly:-6,an:'start'}];
   const col={Alpa:'#2b4f7a',Benz:'#a8322a',Shell:'#9a6a12',Jet:'#4a5566'};
   root.innerHTML=`<div class="widget"><div class="row" style="justify-content:space-between"><b>Interaktivní schéma spádové oblasti</b><span class="tag warn">schéma, ne mapa</span></div>
    <svg viewBox="-170 -170 340 340" role="img" aria-label="Schéma stanic podle doby jízdy" style="width:100%;max-width:360px;display:block;margin:8px auto"></svg>
-   <label class="field"><span>Izochrona: <b class="mono" data-o="min">20</b> min jízdy</span><input type="range" min="10" max="30" step="1" value="20" data-i="min" aria-label="Izochrona v minutách"></label>
+   <label class="field"><span>Izochrona: <b class="mono" data-o="min">20</b> min jízdy</span><input type="range" min="5" max="30" step="1" value="20" data-i="min" aria-label="Izochrona v minutách"></label>
    <label class="row small" style="margin-top:6px"><input type="checkbox" data-i="jet" checked> Zahrnout stanici Jet v protisměru dálnice</label>
    <div class="out" data-o="res" style="margin-top:8px"></div>
-   <p class="small muted" style="margin-top:6px">Kritická oblast: společný podíl Alpa + Benz nad 40 % a přírůstek (podíl Benz) nad 20 p. b.</p></div>`;
+   <p class="small muted" style="margin-top:6px">Všechny stanice kromě Jet (včetně Shell Wangen a Benz Ost) leží na městské straně dálnice, Jet je dostupný jen objížďkou. Vzdálenost od středu = minuty jízdy, směr je jen ilustrativní. Kritická oblast: společný podíl Alpa + Benz nad 40 % a přírůstek (podíl Benz) nad 20 p. b.</p></div>`;
   const svg=root.querySelector('svg'), K=5;
   const draw=()=>{
    const mn=+root.querySelector('[data-i=min]').value, jet=root.querySelector('[data-i=jet]').checked;
    root.querySelector('[data-o=min]').textContent=mn;
-   let h=`<line x1="-170" y1="-95" x2="170" y2="-40" stroke="#c9bfa6" stroke-width="14"/><text x="120" y="-62" font-size="10" fill="#7a8394">dálnice</text>
+   let h=`<line x1="-170" y1="-28" x2="170" y2="-28" stroke="#c9bfa6" stroke-width="12"/><text x="-160" y="-38" font-size="10" fill="#7a8394">dálnice · protisměr ↑</text><text x="-160" y="-12" font-size="10" fill="#7a8394">městská strana ↓</text>
     <circle r="${mn*K}" fill="rgba(43,79,122,.08)" stroke="#2b4f7a" stroke-dasharray="4 4"/>`;
    const inc=st.filter(x=>x.t<=mn && (jet||!x.hw));
    st.forEach(x=>{ const rad=x.a*Math.PI/180, X=Math.cos(rad)*x.t*K, Y=Math.sin(rad)*x.t*K, on=inc.includes(x);
-    h+=`<circle cx="${X}" cy="${Y}" r="${4+x.r*1.6}" fill="${col[x.o]}" opacity="${on?1:.25}"/><text x="${X+10}" y="${Y+4}" font-size="10" fill="#1c2633" opacity="${on?1:.45}">${x.n.replace(' (cíl)','')} · ${x.t}′</text>`; });
+    h+=`<circle cx="${X}" cy="${Y}" r="${4+x.r*1.6}" fill="${col[x.o]}" opacity="${on?1:.25}"/><text x="${X+x.lx}" y="${Y+x.ly}" text-anchor="${x.an}" font-size="10" fill="#1c2633" opacity="${on?1:.45}">${x.n.replace(' (cíl)','')} · ${x.t}′</text>`; });
    svg.innerHTML=h;
    const tot=inc.reduce((a,x)=>a+x.r,0), al=inc.filter(x=>x.o==='Alpa').reduce((a,x)=>a+x.r,0), be=inc.filter(x=>x.o==='Benz').reduce((a,x)=>a+x.r,0);
    const sh=(al+be)/tot*100, inc2=be/tot*100, crit=sh>40&&inc2>20;

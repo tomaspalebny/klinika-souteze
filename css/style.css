@@ -164,3 +164,7 @@ input[type=range]{width:100%}
 .stamp-in{animation:stampIn .55s cubic-bezier(.2,.9,.3,1.2) both}
 .stamp-fx{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:70;background:rgba(244,240,230,.35)}
 .stamp-fx .stamp{font-size:clamp(2rem,8vw,4.5rem);padding:10px 30px;border-width:6px;animation:stampIn .55s cubic-bezier(.2,.9,.3,1.2) both;background:rgba(255,255,255,.85)}
+.tool.hl{border-color:var(--stamp);box-shadow:0 0 0 2px var(--stamp-soft),var(--shadow)}
+.timer{position:sticky;top:70px;z-index:15;display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:6px 14px;margin-bottom:12px;font-size:.9rem}
+.timer.late{background:var(--stamp)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.drawer{transform:none}}

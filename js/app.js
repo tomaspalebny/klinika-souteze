@@ -38,13 +38,15 @@ const num = v => { if(v==null) return NaN; v = String(v).trim().replace(/\s/g,''
 function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('on'),2600); }
 function modal(html){ const m=document.getElementById('modal'); document.getElementById('modal-body').innerHTML = html + '<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" data-close>Zavřít</button></div>'; m.hidden=false; m.querySelector('[data-close]').focus(); }
 document.getElementById('modal').addEventListener('click', e=>{ if(e.target.id==='modal' || e.target.hasAttribute('data-close')) document.getElementById('modal').hidden=true; });
-document.addEventListener('keydown', e=>{ if(e.key==='Escape') document.getElementById('modal').hidden=true; });
+function closeDrawer(){ const d=document.getElementById('drawer'); if(d){ d.classList.remove('on'); d.hidden=true; } }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ document.getElementById('modal').hidden=true; closeDrawer(); } });
+document.addEventListener('click', e=>{ const d=document.getElementById('drawer'); if(d && !d.hidden && !d.contains(e.target) && !e.target.closest('#calcbtn')) closeDrawer(); });
 
 function taskMax(t){ return t.points || 10; }
 function missionMax(m){ return m.tasks.reduce((a,t)=>a+taskMax(t),0) + (m.attack?10:0) + (m.commission?10:0) + 3; }
 function totals(){
   let sc=0,mx=0,done=0;
-  M.forEach(m=>{ const s=S.missions[m.id]; if(s && s.done){ sc+=s.score; mx+=s.max; done++; } });
+  M.forEach(m=>{ const s=S.missions[m.id]; if(s && s.done){ sc+=s.score; mx+=s.max-(s.lockedPts||0); done++; } });
   return {sc,mx,done,pct: mx? sc/mx*100 : 0};
 }
 function grade(p){ return p>=90?'A':p>=80?'B':p>=70?'C':p>=60?'D':p>=50?'E':'F'; }
@@ -61,7 +63,7 @@ function cred(d, s){ const before=S.cred; S.cred = Math.max(0, Math.min(100, S.c
 
 /* ---------- router ---------- */
 let view = {name: S.started ? 'map' : 'title'};
-function go(name, arg){ view = {name, arg}; render(); window.scrollTo(0,0); app.focus({preventScroll:true}); }
+function go(name, arg){ closeDrawer(); stopTimer(); view = {name, arg}; render(); window.scrollTo(0,0); app.focus({preventScroll:true}); }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-go]'); if(b){ const n=b.dataset.go; if(!S.started && n!=='help' && n!=='library' && n!=='tools'){ go('title'); } else go(n, b.dataset.arg); } });
 
 function render(){
@@ -137,11 +139,21 @@ function vMap(){
   </div>
   <div class="row" style="margin-top:24px">
     ${S.missions.finale && S.missions.finale.done ? `<button class="btn red" data-go="cert">Zobrazit certifikát</button>`:''}
-    <button class="btn ghost" id="reset">Začít kampaň znovu</button>
+    <button class="btn ghost" id="chrole">Změnit roli</button><label class="row small" style="gap:6px"><input type="checkbox" id="rapid" ${S.rapid?'checked':''}> Režim Rychlý soud (60 min na analýzu)</label><button class="btn ghost" id="expjson">Uložit postup (JSON)</button><button class="btn ghost" id="impjson">Načíst postup</button><input type="file" id="impfile" accept=".json,application/json" hidden><button class="btn ghost" id="reset">Začít kampaň znovu</button>
   </div>`;
   app.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{
     const id=b.dataset.open; if(id==='finale' && !finOpen){ toast('Komise čeká, až uzavřeš alespoň 6 spisů.'); return; } go('mission', id);
   }));
+  document.getElementById('rapid').addEventListener('change',e=>{ S.rapid=e.target.checked; save(); toast(S.rapid?'Rychlý soud zapnut: 60 minut na analýzu spisu.':'Rychlý soud vypnut.'); });
+  document.getElementById('chrole').addEventListener('click',()=>{
+    modal(`<h2>Změnit roli</h2><p class="small muted">Bonus platí pro další akce. Body z uzavřených spisů se nemění.</p><div class="opts">${Object.entries(ROLES).map(([k,r])=>`<button class="opt ${role()===k?'sel':''}" data-role="${k}"><span><b>${r.name}</b><br><span class="small muted">${r.bonus}</span></span></button>`).join('')}</div>`);
+    document.querySelectorAll('[data-role]').forEach(b=>b.addEventListener('click',()=>{ S.role=b.dataset.role; save(); document.getElementById('modal').hidden=true; toast('Role: '+ROLES[S.role].name); render(); }));
+  });
+  document.getElementById('expjson').addEventListener('click',()=>download('klinika-postup.json', JSON.stringify(S,null,1), 'application/json'));
+  document.getElementById('impjson').addEventListener('click',()=>document.getElementById('impfile').click());
+  document.getElementById('impfile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+    r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d || typeof d!=='object' || !d.missions) throw 0; S=Object.assign(fresh(),d); S.started=true; save(); toast('Postup načten.'); go('map'); }catch(err){ toast('Soubor není platný postup Kliniky.'); } };
+    r.readAsText(f); });
   document.getElementById('reset').addEventListener('click',()=>{
     modal(`<h2>Začít znovu?</h2><p>Smaže se veškerý postup kampaně v tomto prohlížeči.</p><div class="row"><button class="btn red" id="doreset">Smazat a začít znovu</button></div>`);
     document.getElementById('doreset').addEventListener('click',()=>{ S=fresh(); save(); document.getElementById('modal').hidden=true; go('title'); });
@@ -225,7 +237,8 @@ function phAnalysis(m,s,P){
       <div class="row" style="margin-top:8px"><button class="btn red" id="nx">${m.attack?'Pustit protistranu ke slovu':'Otevřít ex post obálku'} →</button></div></div>
   </div>`;
   if(window.innerWidth < 900) P.querySelector('#an').style.gridTemplateColumns='1fr';
-  P.querySelector('#calcbtn').addEventListener('click', openCalcDrawer);
+  P.querySelector('#calcbtn').addEventListener('click', e=>{ e.stopPropagation(); openCalcDrawer(m.calc); });
+  startTimer(m,s,P);
   P.querySelectorAll('[data-widget]').forEach(w=>{ const fn = (window.WIDGETS||{})[w.dataset.widget]; if(fn) fn(w); });
   const T = P.querySelector('#tasks');
   m.tasks.forEach(t=>T.appendChild(taskEl(m,s,t)));
@@ -234,6 +247,16 @@ function phAnalysis(m,s,P){
     if(open){ modal(`<h2>Nedokončené úlohy</h2><p>Zbývá ${open} odemčených úloh. Když pokračuješ, budou hodnoceny nulou.</p><div class="row"><button class="btn red" id="ok">Pokračovat</button></div>`); document.getElementById('ok').addEventListener('click',()=>{document.getElementById('modal').hidden=true; next(m,s);}); return; }
     next(m,s);
   });
+}
+let timerId=null;
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
+function startTimer(m,s,P){
+  stopTimer(); if(!S.rapid) return;
+  if(!s.deadline){ s.deadline = Date.now() + 60*60*1000; save(); }
+  const box=document.createElement('div'); box.className='timer'; box.setAttribute('role','timer'); document.getElementById('phase').prepend(box);
+  const tick=()=>{ const left=s.deadline-Date.now(); if(left<=0){ stopTimer(); box.textContent='Čas vypršel'; modal('<h2>Čas vypršel</h2><p>Soud nečeká. Nedokončené úlohy se hodnotí nulou a spis jde k protistraně.</p>'); next(m,s); return; }
+    const mm=Math.floor(left/60000), ss=Math.floor(left/1000)%60; box.innerHTML=`Rychlý soud: <b class="mono">${mm}:${String(ss).padStart(2,'0')}</b> do jednání`; box.classList.toggle('late', left<5*60000); };
+  tick(); timerId=setInterval(tick,1000);
 }
 function docHtml(d, common){
   return `<div class="doc"><h4>${common?'<span class="tag">Spis</span>':'<span class="tag ok">Expertiza</span>'} ${esc(d.title||d.name)}</h4>${d.reveal}</div>`;
@@ -367,8 +390,8 @@ function phResult(m,s,P){
   P.querySelector('#export').addEventListener('click',()=>exportMission(m,s));
 }
 
-function download(name, text){
-  const blob = new Blob([text], {type:'text/plain;charset=utf-8'}); const a = document.createElement('a');
+function download(name, text, type){
+  const blob = new Blob([text], {type:(type||'text/plain')+';charset=utf-8'}); const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
   toast('Soubor ' + name + ' se stahuje.');
 }
@@ -388,9 +411,10 @@ function exportMission(m,s){
 }
 
 /* ---------- tools ---------- */
-function toolsHtml(pfx){
-  const tools = window.TOOLS || [];
-  return `<div class="grid g2">${tools.map((t,i)=>`<div class="card tool"><h3>${t.name}</h3><p class="small muted">${t.note}</p>
+function toolsHtml(pfx, first){
+  const tools = window.TOOLS || []; first = first || [];
+  const idx = first.concat(tools.map((_,i)=>i).filter(i=>!first.includes(i)));
+  return `<div class="grid g2">${idx.map(i=>[tools[i],i]).map(([t,i])=>`<div class="card tool ${first.includes(i)?'hl':''}">${first.includes(i)?'<span class="tag red">K tomuto spisu</span>':''}<h3>${t.name}</h3><p class="small muted">${t.note}</p>
     ${t.fields.map(f=>`<label class="field">${f.l}<input data-${pfx}t="${i}" data-k="${f.k}" value="${f.v}" ${f.text?'':'inputmode="decimal"'}></label>`).join('')}
     <div class="out" id="${pfx}out${i}"></div></div>`).join('')}</div>`;
 }
@@ -405,9 +429,9 @@ function vTools(){
   app.innerHTML = `<h1>Kalkulačky Kliniky</h1><p class="muted">Pracovní nástroje k misím. Stejné kalkulačky otevřeš i přímo v misi tlačítkem „Kalkulačky“ v datové místnosti. Komise hodnotí hlavně to, jestli víš, kdy který nástroj selhává.</p>${toolsHtml('p')}`;
   bindTools(app,'p');
 }
-function openCalcDrawer(){
+function openCalcDrawer(first){
   const d = document.getElementById('drawer');
-  d.innerHTML = `<div class="drawer-head"><h2 style="margin:0">Kalkulačky</h2><button class="btn ghost" id="dclose">Zavřít</button></div><p class="small muted">Rozpracované odpovědi v misi zůstávají uložené.</p>${toolsHtml('d')}`;
+  d.innerHTML = `<div class="drawer-head"><h2 style="margin:0">Kalkulačky</h2><button class="btn ghost" id="dclose">Zavřít</button></div><p class="small muted">Rozpracované odpovědi v misi zůstávají uložené.</p>${toolsHtml('d', first)}`;
   d.hidden=false; d.classList.add('on'); bindTools(d,'d');
   d.querySelector('#dclose').addEventListener('click',()=>{ d.classList.remove('on'); d.hidden=true; });
   d.querySelector('#dclose').focus();
@@ -430,7 +454,9 @@ function vHelp(){
    <div class="card"><h3>Smysl hry</h3><p>Hra kopíruje klinickou metodu předmětu Competition Clinic: nevyšetřuješ nový případ, ale zpětně reviduješ rozhodnutí úřadů a soudů. Ověřuješ vymezení trhu, metody, procesní obhajitelnost a skutečné dopady.</p>
    <p>Každý spis má šest fází: briefing, nákup expertiz, analýzu v datové místnosti, útok protistrany, obálku „Co se stalo potom“ s kartou komise a verdikt.</p></div>
    <div class="card"><h3>Body a kredibilita</h3><ul style="padding-left:18px;margin:0">
-   <li>Úloha napoprvé = plné body, napodruhé = polovina, nápověda ubírá třetinu.</li>
+   <li>Úloha napoprvé = plné body, napodruhé = polovina, nápověda ubírá třetinu bodů (v roli Klinika jen šestinu).</li>
+   <li>Hvězdičky, průběžná známka i certifikát se počítají z odemčených úloh: nekoupená expertiza tě nepoškodí v procentech, jen přijdeš o body.</li>
+   <li>Volitelný režim Rychlý soud dá na analýzu každého spisu 60 minut, stejně jako ukázkové kolo v semináři.</li>
    <li>Rozpočet expertiz (obvykle 12 b.) nestačí na všechno. Nekoupená expertiza zamkne úlohy.</li>
    <li>Nevyčerpané body rozpočtu dávají až 3 body za proporcionalitu.</li>
    <li>Kredibilita (0–100) roste se správnými odpověďmi protistraně a komisi. Ve finále se promítne do hodnocení.</li>
@@ -442,6 +468,16 @@ function vHelp(){
 }
 
 /* ---------- certificate ---------- */
+const VYTKY = {
+  t01:'Electrolux (C): srovnání před–po bez kontrolní skupiny, malý a zkreslený dotazník',
+  t02:'Deklarované vs. skutečné preference v dotaznících',
+  t04:'Autobusové stanice (B): jen pokuta, chybí behaviorální či strukturální opatření',
+  t05:'Praha–Ostrava (A*): tržní podíly z kapacity místo obsazenosti',
+  t07:'Pojmenování limitů analýzy včas',
+  t08:'Google Merchant Center (A): systémová vs. marginální chybovost, chybí kvantifikace dopadu',
+  t09:'Procesní obhajitelnost výroku (BABY DIREKT)',
+  finale:'Smysl klinické praxe'
+};
 function vCert(){
   const t = totals(); const adj = Math.max(0, Math.min(100, t.pct + (S.cred-50)/10)); const g = grade(adj);
   const fin = S.missions.finale;
@@ -458,6 +494,12 @@ function vCert(){
   <div class="card" style="margin-top:18px"><h3>Přehled spisů</h3><div class="tablewrap"><table><tr><th>Spis</th><th class="n">Body</th><th class="n">%</th></tr>
    ${M.map(m=>{const s=S.missions[m.id]; return `<tr><td>${esc(m.week)} – ${esc(m.title)}</td><td class="n">${s&&s.done?s.score+'/'+s.max:'–'}</td><td class="n">${s&&s.done?fmt(s.score/s.max*100,0):'–'}</td></tr>`}).join('')}
   </table></div></div>
+  <div class="card" style="margin-top:18px"><h3>Výtky komise 2025, které jsi odvrátil(a)</h3>
+   <p class="small muted">Karty komise jsou postavené na skutečných výtkách k projektům roku 2025. Zelená = v kampani jsi obstál(a).</p>
+   <div class="tablewrap"><table><tr><th>Spis</th><th>Výtka / otázka komise</th><th class="n">Výsledek</th></tr>
+   ${M.filter(m=>m.commission).map(m=>{ const st=S.missions[m.id]; const done=st&&st.done&&st.com!=null; const ok=done&&m.commission.options[st.com].ok;
+     return `<tr><td>${esc(m.week)}</td><td>${VYTKY[m.id]?`<b>${VYTKY[m.id]}</b><br>`:''}<span class="small muted">${esc(m.commission.who)}: ${m.commission.text}</span></td><td class="n">${done?(ok?'<span class="tag ok">odvráceno</span>':'<span class="tag red">neobstálo</span>'):'<span class="tag">neotevřeno</span>'}</td></tr>`; }).join('')}
+   </table></div></div>
   <div class="card" style="margin-top:18px"><h3>Anketní lístek spolupráce (týmový režim)</h3>
    <p class="small">Simulace podmínky ze sylabu: každý člen týmu anonymně hodnotí ostatní 0–5 body. Při opakovaném hodnocení 0 nebo 1 bod se konečná známka člena sníží o 1–2 stupně oproti známce projektu. Zde: dvě taková hodnocení = −1 stupeň, tři a více = −2 stupně.</p>
    <div id="peer"></div>
@@ -467,7 +509,7 @@ function vCert(){
   if(!S.peer || !S.peer.length) S.peer = [{n:S.name, r:''}];
   const renderPeer = ()=>{
     document.getElementById('peer').innerHTML = `<div class="tablewrap"><table><tr><th>Člen týmu</th><th>Obdržená hodnocení (0–5, oddělená čárkou)</th><th class="n">Známka</th></tr>${S.peer.map((p,i)=>{
-      const rs = String(p.r).split(/[,;\s]+/).filter(x=>x!=='').map(Number).filter(x=>!isNaN(x));
+      const rs = String(p.r).split(/[,;\s]+/).filter(x=>x!=='').map(Number).filter(x=>!isNaN(x) && x>=0 && x<=5);
       const low = rs.filter(x=>x<=1).length; const down = low>=3?2:low>=2?1:0; const gi = Math.min(5, G.indexOf(g)+down);
       return `<tr><td><input class="pn" data-i="${i}" value="${esc(p.n)}" aria-label="Jméno"></td><td><input class="pr" data-i="${i}" value="${esc(p.r)}" placeholder="např. 4, 5, 1" aria-label="Hodnocení"></td><td class="n"><b>${G[gi]}</b>${down?` <span class="small" style="color:var(--stamp)">(−${down})</span>`:''}</td></tr>`; }).join('')}</table></div>`;
     document.querySelectorAll('#peer input').forEach(x=>x.addEventListener('change',()=>{ const p=S.peer[+x.dataset.i]; if(x.classList.contains('pn')) p.n=x.value; else p.r=x.value; save(); renderPeer(); }));

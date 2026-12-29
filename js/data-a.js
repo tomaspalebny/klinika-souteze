@@ -51,7 +51,7 @@ MISSIONS.push({
 
 /* ===== TÝDEN 2 ===== */
 MISSIONS.push({
- id:'t02', order:2, week:'Týden 2', title:'Konzultantův kufřík', guest:'Jakub Chini · Cornerstone Research', tags:['relevantní trh','diversion ratio','UPP','margin squeeze'],
+ id:'t02', calc:[2,1,7,4], order:2, week:'Týden 2', title:'Konzultantův kufřík', guest:'Jakub Chini · Cornerstone Research', tags:['relevantní trh','diversion ratio','UPP','margin squeeze'],
  budget:12,
  briefing:`<p>Ekonomická analýza vstupuje do všech čtyř pilířů soutěžní politiky: relevantní trh, spojování, dohody a dominance. Jakub Chini zdůrazňuje dvě věci: analýzy se liší podle odvětví a <b>data nikdy nebudou dokonalá</b>.</p>
  <p>Dostáváš kufřík nástrojů z praxe poradenské firmy. Každý nástroj se ověří na reálném příkladu z přednášky.</p>`,
@@ -80,7 +80,7 @@ MISSIONS.push({
    hint:'DR = podíl přecházejících k jinému klubu × podíl z nich, kteří jdou k ZipCar.', explain:'0,836 × 26,4 % = 22,1 %.'},
   {id:'c', type:'num', points:10, needs:'internal', q:'Diversion ratio z mědi na optiku podle interních dat (v %)?', answer:36.4, tol:0.3,mistakes:[{v:6.7,tol:0.3,msg:'Dělil(a) jsi počtem všech zákazníků mědi (5 950). DR se počítá z těch, kdo odešli (1 100).'},{v:27.3,tol:0.3,msg:'To je diverze na koaxiální kabel. Otázka se ptá na optiku.'}], unit:'%', dec:1,
    hint:'Ze zákazníků mědi odešlo 300 + 400 + 400 = 1 100. Kolik z nich na optiku?', explain:'400 / 1 100 = 36,4 %. Na koax jde 27,3 %, k jinému operátorovi 36,4 %. Optika je pro měď stejně blízký substitut jako konkurence.'},
-  {id:'d', type:'num', points:12, needs:'upp', q:'Spočítej UPP pro ZipCar po fúzi (v £, na 2 desetinná místa).', answer:0.13, tol:0.015, unit:'£', dec:2,
+  {id:'d', type:'num', points:12, needs:'upp', q:'Spočítej UPP pro ZipCar po fúzi (v £, na 2 desetinná místa).', answer:0.13, tol:0.015, mistakes:[{v:0.28,tol:0.01,msg:'To je hodnota odkloněných prodejů. UPP z ní ještě odečítá efektivity 0,05 × 3 = 0,15.'},{v:-0.02,tol:0.02,msg:'Odečetl(a) jsi celé mezní náklady nebo špatnou částku. Efektivity jsou 5 % ze 3 £, tedy 0,15.'}], unit:'£', dec:2,
    hint:'0,20 × 5,95 × 0,232 je hodnota odkloněných prodejů. Odečti 0,05 × 3.', explain:'0,20 × 5,95 × 0,232 = 0,276 ≈ 0,28; efektivity 0,15; UPP ≈ +0,13 > 0, tlak na zvýšení ceny přetrvává i po zohlednění efektivit.'},
   {id:'e', type:'mc', kind:'trap', points:10, needs:'corr', q:'Dvojice A má korelaci 0,95. Plyne z toho, že produkty jsou na jednom trhu?', options:['Ano, korelace nad 0,9 je důkazem jednoho trhu','Ne nutně: společný trend nákladů může vytvořit vysokou korelaci i u nesubstitutů; je třeba testovat stacionaritu (např. poměru cen) a ideálně pracovat s diferencemi','Ne, korelace musí být přesně 1','Ano, pokud je korelace kladná'], correct:1,
    explain:'Spurious correlation: dvě nestacionární řady se společným trendem korelují vysoko. Proto Chini zdůrazňuje stacionaritu a Kvizda uvádí, že korelace selhává na trzích s jednostrannou substitucí.'},
@@ -146,7 +146,7 @@ MISSIONS.push({
 
 /* ===== TÝDEN 4 ===== */
 MISSIONS.push({
- id:'t04', order:4, week:'Týden 4', title:'Dobíječky ČESko', guest:'Jan Kupčík · Schönherr', tags:['dominance','excesivní ceny','predace','margin squeeze'],
+ id:'t04', calc:[5,4], order:4, week:'Týden 4', title:'Dobíječky ČESko', guest:'Jan Kupčík · Schönherr', tags:['dominance','excesivní ceny','predace','margin squeeze'],
  budget:10,
  briefing:`<p class="small muted">Poznámka: v osnově IS MU se týden jmenuje „Soutěžní právo a trh práce“, nahraná prezentace J. Kupčíka se ale věnuje excesivním cenám, predaci a margin squeeze. Trhu práce se věnuje týden 10.</p><p>Případová studie z přednášky: <b>ČESko a.s.</b> provozuje celou českou energetickou distribuční síť a zároveň asi <b>350 z 1 300</b> instalovaných dobíjecích stanic v ČR, s výrazným většinovým zastoupením v Praze a dalších velkých městech.</p>
  <p>Nezávislý provozovatel stanic podal podnět: ceny ČESko prý znemožňují vstup na trh. Rozhodni, který test použít a co z něj plyne.</p>`,
@@ -166,7 +166,7 @@ MISSIONS.push({
    explain:'Margin squeeze vyžaduje dva trhy, vertikální integraci a dominanci alespoň na vstupu. Otázka z přednášky: je to predátorská nebo excesivní cena? Ani jedno samo – je to jejich kombinace přes spread.'},
   {id:'b', type:'num', points:10, needs:'cost', q:'Kolik Kč za dodanou kWh činí velkoobchodní poplatek za síť pro stanici 50 kW při vytížení 25 %?', answer:3.2, tol:0.05,mistakes:[{v:0.8,tol:0.05,msg:'0,8 Kč je poplatek za kW příkonu za hodinu při 100% vytížení. Při vytížení 25 % se rozpočítá na čtvrtinu energie.'},{v:40,tol:0.5,msg:'40 Kč je poplatek za hodinu. Vyděl ho dodanými 12,5 kWh.'}], unit:'Kč/kWh', dec:2,
    hint:'Za hodinu platí 0,8 × 50 = 40 Kč. Za tu hodinu ale dodá jen 50 × 0,25 kWh.', explain:'40 Kč / 12,5 kWh = 3,2 Kč/kWh. Obecně 0,8 / vytížení.'},
-  {id:'c', type:'num', points:12, needs:'cost', q:'Celkové náklady stejně efektivního konkurenta na kWh u stanice 50 kW (elektřina + síť + fixní náklady)?', answer:10.3, tol:0.15, unit:'Kč/kWh', dec:1,
+  {id:'c', type:'num', points:12, needs:'cost', q:'Celkové náklady stejně efektivního konkurenta na kWh u stanice 50 kW (elektřina + síť + fixní náklady)?', answer:10.3, tol:0.15, mistakes:[{v:9.2,tol:0.1,msg:'Vynechal(a) jsi fixní náklady stanice: 120 000 / 109 500 ≈ 1,10 Kč/kWh.'},{v:7.1,tol:0.1,msg:'Chybí síťový poplatek 3,2 Kč/kWh.'}], unit:'Kč/kWh', dec:1,
    hint:'kWh za rok = 50 × 0,25 × 8 760 = 109 500. Fixní na kWh = 120 000 / 109 500.', explain:'6 + 3,2 + 1,10 = 10,3 Kč/kWh < 13 Kč/kWh. U 50 kW stanic test AEC margin squeeze neprokazuje.'},
   {id:'d', type:'mc', kind:'trap', points:12, needs:'cost', q:'A u stanic 22 kW s vytížením 15 % a maloobchodní cenou ČESko 8 Kč/kWh?', options:['Stejné jako u 50 kW, žádný problém','Síť sama vychází na 0,8/0,15 ≈ 5,3 Kč/kWh, s elektřinou 6 Kč je to ≈ 11,3 Kč > 8 Kč: indicie margin squeeze u AC segmentu','Nelze spočítat bez znalosti ceny elektřiny ČESko','Jde o excesivní cenu'], correct:1,
    explain:'Kvůli poplatku za příkon (ne za energii) je síť pro málo vytížené stanice extrémně drahá. Spread u AC segmentu nepokryje ani variabilní náklady konkurenta. Pozor ale: ČESko by mohlo namítat, že jeho vlastní AC stanice jsou také ztrátové – i to je k testu potřeba ověřit.'},
@@ -188,7 +188,7 @@ MISSIONS.push({
 
 /* ===== TÝDEN 5 ===== */
 MISSIONS.push({
- id:'t05', order:5, week:'Týden 5', title:'Praha–Ostrava, březen 2013', guest:'Martin Kvizda · ECON MUNI', tags:['vlajková mise','SSNIP','kritická ztráta','tržní podíly'],
+ id:'t05', calc:[0,3], order:5, week:'Týden 5', title:'Praha–Ostrava, březen 2013', guest:'Martin Kvizda · ECON MUNI', tags:['vlajková mise','SSNIP','kritická ztráta','tržní podíly'],
  budget:12,
  event:{title:'RegioJet neodpověděl na dotaz znalce', text:'Dotaz znalce z 18. 4. 2019: RegioJet neposkytl žádnou odpověď. Interní data RegioJetu nejsou k dispozici, rozpočet se nemění.', effect:{disable:['rjdata']}},
  briefing:`<p>Open access na trati od září 2011. Na trať vstoupily RegioJet (2012) a Leo Express (2013). Intenzivní konkurence bez dotací, vyšší nabídka a kvalita, vyšší poptávka – a všichni dopravci ve ztrátě (ČD 2013: −1 795 mil. Kč na celé síti, RegioJet −93, Leo Express −159).</p>
@@ -229,7 +229,7 @@ MISSIONS.push({
   {id:'d', type:'mc', kind:'trap', points:14, needs:'prices', q:'Proč přesto znalec píše o „selhání SSNIP testu“?', options:['Protože vzorek měl jen 6 253 respondentů','Reverse cellophane fallacy: výchozí ceny jsou extrémně nízké (výnos 0,58–0,97 Kč/oskm, dopravci ve ztrátě), takže test vychází z nerovnovážných cen; chybí i nákladová data pro marže','Protože ČD je státní firma','Protože SSNIP se nesmí používat v dopravě'], correct:1,
    explain:'Celofánový omyl nastává u monopolní ceny (trh vyjde příliš široký), obrácený u cen pod konkurenční úrovní (trh vyjde příliš úzký). Proto znalec doplnil kvalitativní kritéria, standard služeb, jízdní doby a judikaturu.'},
   {id:'e', type:'num', points:10, needs:'shares', q:'Tržní podíl ČD celkem podle tržeb 2013 (v %, 2 desetinná místa)?', answer:55.23, tol:0.05,mistakes:[{v:44.53,tol:0.1,msg:'To je podíl podle osobokilometrů. Otázka se ptá na tržby.'},{v:34.78,tol:0.05,msg:'To je jen ČD EC/Ex. Sečti i SC Pendolino.'}], unit:'%', dec:2, explain:'20,45 + 34,78 = 55,23 %. Podle oskm 2013 je to 44,53 %, znalec uvádí 55 % podle tržeb a 45 % podle oskm.'},
-  {id:'f', type:'num', points:10, needs:'shares', q:'HHI podle tržeb (ČD jako jeden soutěžitel, RJ, LE)?', answer:4165, tol:15, unit:'', dec:0, hint:'55,23² + 29,88² + 14,89²', explain:'3 050 + 893 + 222 ≈ 4 165. Vysoká koncentrace – ale samotné HHI neříká, zda se ČD mohly chovat nezávisle.'},
+  {id:'f', type:'num', points:10, needs:'shares', q:'HHI podle tržeb (ČD jako jeden soutěžitel, RJ, LE)?', answer:4165, tol:15, mistakes:[{v:2742,tol:15,msg:'Počítal(a) jsi ČD SC a ČD EC/Ex jako dva soutěžitele. Pro tržní sílu se podíly jednoho podniku sčítají (55,23 %).'}], unit:'', dec:0, hint:'55,23² + 29,88² + 14,89²', explain:'3 050 + 893 + 222 ≈ 4 165. Vysoká koncentrace – ale samotné HHI neříká, zda se ČD mohly chovat nezávisle.'},
   {id:'g', type:'mc', points:10, needs:'occ', q:'Je třeba vymezit trh i z časového hlediska (ranní vs. odpolední spoje)?', options:['Ano, každý spoj je samostatný trh','Ne: odjezdy jsou rozložené po celý den, obsazenost i počty vlaků mezi dny jsou podobné; časové hledisko není třeba brát v úvahu','Ano, víkend je samostatný trh','Nelze určit'], correct:1, explain:'Závěr posudku: časové hledisko relevantního trhu není třeba brát do úvahy.'},
   {id:'h', type:'mc', points:12, q:'Odpověď na otázku 7 soudu: mohl se některý dopravce chovat nezávisle?', options:['Ano, ČD s 55 % jsou dominantní','Ne: úzký oligopol tří dopravců s intenzivní vzájemnou konkurencí; žádný se nemohl chovat výrazně nezávisle','Ano, RegioJet jako lídr podle oskm','Nelze odpovědět bez nákladů'], correct:1,
    explain:'Podíl kolem 50 % je indicie, nikoli důkaz dominance. Rozhoduje schopnost chovat se nezávisle – a ta při cenové válce se ztrátovými konkurenty chyběla.'}

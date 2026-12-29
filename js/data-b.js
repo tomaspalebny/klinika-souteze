@@ -1,3 +1,9 @@
+function darkChart(){
+  const d=[['02/20',5,5],['08/20',25,22],['02/21',25,13],['08/21',71,59],['02/22',100,91],['08/22',90,70]];
+  const W=300,H=150,bw=34; let g='';
+  d.forEach((r,i)=>{ const p=r[2]/r[1], h=p*110, x=20+i*46; g+=`<rect x="${x}" y="${125-h}" width="${bw}" height="${h}" fill="${p<.6?'#9a6a12':'#a8322a'}" rx="3"/><text x="${x+bw/2}" y="${120-h}" text-anchor="middle" font-size="10" fill="#1c2633">${(p*100).toFixed(1).replace('.',',').replace(',0','')} %</text><text x="${x+bw/2}" y="140" text-anchor="middle" font-size="9" fill="#4a5566">${r[0]}</text><text x="${x+bw/2}" y="150" text-anchor="middle" font-size="8" fill="#7a8394">n=${r[1]}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H+4}" role="img" aria-label="Podíl vlastních výskytů v jiné formě podle období" style="width:100%;max-width:420px;display:block;margin:10px auto 0"><line x1="14" y1="125" x2="${W-6}" y2="125" stroke="#d8d0bd"/>${g}</svg><p class="small muted" style="text-align:center">Podíl vlastních výskytů v jiné formě. Pozor na malé n v roce 2020.</p>`;
+}
 /* ===== TÝDEN 6 ===== */
 MISSIONS.push({
  id:'t06', order:6, week:'Týden 6', title:'Státní svátek: archiv judikatury', guest:'Asynchronní opakování', tags:['judikatura','kvíz'],
@@ -55,7 +61,7 @@ MISSIONS.push({
 
 /* ===== TÝDEN 8 ===== */
 MISSIONS.push({
- id:'t08', order:8, week:'Týden 8', title:'Oddělení hlavního ekonoma', guest:'Martin Machay · ÚOHS', tags:['sektorové šetření','ekonometrie','digitální trhy'],
+ id:'t08', calc:[], order:8, week:'Týden 8', title:'Oddělení hlavního ekonoma', guest:'Martin Machay · ÚOHS', tags:['sektorové šetření','ekonometrie','digitální trhy'],
  budget:10,
  briefing:`<p>Sektorové šetření začíná indiciemi a zájmem úřadu. Postup hlavního ekonoma: co je směňováno → jak vypadají poptávky → jak vypadají nabídky → složit „relevantní“ trhy → otestovat (a) předpoklady fungování trhu, (b) vlivy tržních selhání, (c) detailně nedokonalou tržní strukturu.</p>
  <p>Na stole máš výstupy z analýz úřadu. Úkol: přečíst je správně, nic víc, nic míň.</p>`,
@@ -69,7 +75,7 @@ MISSIONS.push({
    <tr><td>Intercept</td><td class="n">17,3210</td><td class="n">0,000</td></tr><tr><td>subway_station</td><td class="n">0,7784</td><td class="n">0,020</td></tr><tr><td>museum</td><td class="n">−0,4445</td><td class="n">0,163</td></tr><tr><td>shoe_store_dummy</td><td class="n">1,1156</td><td class="n">0,006</td></tr><tr><td>home_goods_store_dummy</td><td class="n">−5,0638</td><td class="n">0,000</td></tr><tr><td>bowling_alley_dummy</td><td class="n">1,6393</td><td class="n">0,002</td></tr><tr><td>bus_station_dummy</td><td class="n">0,8860</td><td class="n">0,011</td></tr><tr><td>electronics_store</td><td class="n">−0,1566</td><td class="n">0,003</td></tr><tr><td>cafe_dummy</td><td class="n">−1,5621</td><td class="n">0,004</td></tr><tr><td>convenience_store_dummy</td><td class="n">0,5034</td><td class="n">0,106</td></tr><tr><td>gym_dummy</td><td class="n">0,9494</td><td class="n">0,094</td></tr><tr><td>shopping_mall_dummy</td><td class="n">−0,4323</td><td class="n">0,190</td></tr></table></div>`},
   {id:'self', name:'Sebepreference à la Google', cost:3, desc:'Průměrné hodnocení soutěžitele a šesti konkurentů 2017–2022.', reveal:`<p>Průměr za sledované období: soutěžitel <b>5,73</b>; konkurenti 01–06: <b>5,13; 4,66; 5,50; 5,09; 5,61; 5,51</b>. Řady konkurentů mají řadu chybějících období (---).</p>`},
   {id:'dark', name:'Dark patterns', cost:2, desc:'Výskyty jiné formy a vlastní výskyty v jiné formě.', reveal:`<div class="tablewrap"><table><tr><th>Období</th><th class="n">Výskyty jiné formy</th><th class="n">Vlastní v jiné formě</th></tr>
-   <tr><td>2020 únor</td><td class="n">5</td><td class="n">5</td></tr><tr><td>2020 srpen</td><td class="n">25</td><td class="n">22</td></tr><tr><td>2021 únor</td><td class="n">25</td><td class="n">13</td></tr><tr><td>2021 srpen</td><td class="n">71</td><td class="n">59</td></tr><tr><td>2022 únor</td><td class="n">100</td><td class="n">91</td></tr><tr><td>2022 srpen</td><td class="n">90</td><td class="n">70</td></tr></table></div>`},
+   <tr><td>2020 únor</td><td class="n">5</td><td class="n">5</td></tr><tr><td>2020 srpen</td><td class="n">25</td><td class="n">22</td></tr><tr><td>2021 únor</td><td class="n">25</td><td class="n">13</td></tr><tr><td>2021 srpen</td><td class="n">71</td><td class="n">59</td></tr><tr><td>2022 únor</td><td class="n">100</td><td class="n">91</td></tr><tr><td>2022 srpen</td><td class="n">90</td><td class="n">70</td></tr></table></div>${darkChart()}`},
   {id:'steer', name:'Digitální steering', cost:3, desc:'Koeficienty před a po zlomu 2020/07.', reveal:`<div class="tablewrap"><table><tr><th>Proměnná</th><th class="n">Do 2020/06</th><th class="n">Od 2020/07</th></tr>
    <tr><td>l_vlastní01</td><td class="n">0,656***</td><td class="n">1,370***</td></tr><tr><td>l_konkurent01</td><td class="n">0,907***</td><td class="n">1,894***</td></tr><tr><td>l_vlastní02</td><td class="n">0,872*</td><td class="n">1,672***</td></tr><tr><td>l_konkurent02</td><td class="n">−0,267**</td><td class="n">−1,007**</td></tr><tr><td>l_vlastní07</td><td class="n">9,380***</td><td class="n">0,416</td></tr><tr><td>l_konkurent07</td><td class="n">0,424*</td><td class="n">2,105***</td></tr></table></div>`}
  ],
@@ -123,8 +129,8 @@ MISSIONS.push({
   {id:'d', type:'cls', points:12, needs:'buyer', q:'Jak se výpovědi promítnou do výroku?', cats:['Lze zahrnout jako dílčí útok','Nelze zahrnout'],
    items:[{t:'Odběratel A: drželi jsme ceny pod hrozbou omezení dodávek',c:0},{t:'Odběratel E: ceny orientační, nikdo nenutil',c:1},{t:'Odběratel D: upozornění dostal, cenu nezměnil',c:1}],
    explain:'U E chybí výzva i přistoupení, u D výzva byla, ale přistoupení ne. Zahrnout lze jen A (s doloženým e-mailem i výpovědí).'},
-  {id:'v', type:'multi', stamp:true, points:14, needs:'mail', q:'Slož skutkovou větu nového výroku. Vyber jen důkazní karty, které obstojí jako popis dílčího útoku se shodou vůlí. Pak výrok podej k soudu.', options:['Odběratel A, 2014, kočárek X: výzva e-mailem k úpravě na 12 990 Kč a odpověď „Upraveno“','Odběratel A: výpověď „ceny jsme drželi pod hrozbou omezení dodávek“','Odběratel B: zaslaný printscreen „srovnejte si ceny“ bez reakce','Odběratel D: upozornění na podstřelování, cena nezměněna','Obecně: „účastník uzavíral dohody se svými odběrateli v letech 2011–2018“','Odběratel E: „doporučené ceny jsme brali jako orientační“'], correct:[0,1],
-   explain:'Obstojí jen útok vůči A: je doložena výzva i přistoupení, s datem, produktem a způsobem uzavření. Obecná formulace je přesně to, co soud zrušil. U B, D a E chybí přistoupení odběratele.'},
+  {id:'v', type:'multi', stamp:true, points:14, needs:'mail', q:'Slož skutkovou větu nového výroku. Vyber jen důkazní karty, které obstojí jako popis dílčího útoku se shodou vůlí. Pak výrok podej k soudu.', options:['Odběratel A, 2014, kočárek X: výzva e-mailem k úpravě na 12 990 Kč a odpověď „Upraveno“','Odběratel C: stížnost, že odběratel D „zase podstřeluje“','Odběratel B: zaslaný printscreen „srovnejte si ceny“ bez reakce','Odběratel D: upozornění na podstřelování, cena nezměněna','Obecně: „účastník uzavíral dohody se svými odběrateli v letech 2011–2018“','Odběratel E: „doporučené ceny jsme brali jako orientační“'], correct:[0], retry:'Soud by výrok vrátil: aspoň jedna karta nepopisuje dílčí útok se shodou vůlí konkrétního odběratele (výzva + přistoupení, datum, zboží, způsob), nebo jsi vynechal(a) kartu, která ji popisuje. Zkontroluj e-maily v datové místnosti.',
+   explain:'Obstojí jen útok vůči A: je doložena výzva i přistoupení, s datem, produktem a způsobem uzavření. Stížnost C je jen nepřímá indicie hub-and-spoke, nikoli útok vůči D. Obecná formulace je přesně to, co soud zrušil. U B, D a E chybí přistoupení odběratele. (Výpověď odběratele A z výslechů by útok dále posílila, pokud ji máš.)'},
   {id:'e', type:'mc', points:8, q:'Evropský koncept, kterému se § 7 PřestZ podobá, se jmenuje…', options:['hardcore restriction','single and continuous infringement','safe harbour','de minimis'], correct:1, explain:'Jediné a pokračující porušení. České soudy ale vyžadují konkrétnější popis útoků ve výroku.'}
  ],
  attack:{who:'Advokát BABY DIREKT', text:'„Úřad má e-maily jen s několika odběrateli. Přesto chce pokutu za celou síť a celé období 2011–2018.“', options:[
@@ -141,7 +147,7 @@ MISSIONS.push({
 
 /* ===== TÝDEN 10 ===== */
 MISSIONS.push({
- id:'t10', order:10, week:'Týden 10', title:'Monopson na Slovensku', guest:'Vladimír Peciar & Mário Kajan · PMÚ SR', tags:['trh práce','monopson','HHI','no-poach'],
+ id:'t10', calc:[6], order:10, week:'Týden 10', title:'Monopson na Slovensku', guest:'Vladimír Peciar & Mário Kajan · PMÚ SR', tags:['trh práce','monopson','HHI','no-poach'],
  budget:12,
  event:{title:'25 % pozorování nemá kód místa výkonu práce', text:'Data Sociální pojišťovny (cca 2,5 mil. pozorování měsíčně v roce 2023) mají u čtvrtiny záznamů prázdný kód místa výkonu práce (KMVP). Imputace je v ceně expertizy „Čištění dat“.', effect:{}},
  briefing:`<p>Slovenský trh práce je velmi napjatý (rekordně nízká nezaměstnanost, rekordní poptávka po práci), podíl mezd na produktu ale zůstává nízký. Úsek hlavního ekonoma PMÚ SR zkoumá, zda za tím může být <b>monopsonní síla zaměstnavatelů</b>, koncentrace na lokálních trzích práce nebo kartely (no-poach, wage-fixing).</p>`,
