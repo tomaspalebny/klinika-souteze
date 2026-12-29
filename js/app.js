@@ -205,7 +205,7 @@ function vMission(id){
     'vlevo máš podklady (tabulky a texty z expertiz), vpravo úlohy. U každé úlohy vyber odpověď nebo napiš číslo (desetinná čárka je v pořádku) a klikni na <b>Ověřit</b>. Šedé úlohy jsou zamčené, protože jsi nekoupil(a) potřebnou expertizu. Počítat můžeš v panelu <b>Kalkulačky</b>. Až budeš hotov(a), klikni dole na červené tlačítko.',
     'protistrana napadá tvůj závěr. Vyber argument, který podle tebe nejlépe obstojí, a pak pokračuj.',
     'přečti si, co se v případu skutečně stalo potom, a odpověz na otázku komise. Pak uzavři spis.',
-    'hotovo. Podívej se na body a hlavní poučení a vrať se na mapu ke spisu dalšímu.'
+    'hotovo. Podívej se na body a hlavní poučení a vrať se na mapu k dalšímu spisu.'
   ];
   if(S.guide!==false) document.getElementById('phase').insertAdjacentHTML('beforebegin', guide(G[phase]));
   [phBrief, phShop, phAnalysis, phAttack, phExpost, phResult][phase](m, s, P);
