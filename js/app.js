@@ -112,8 +112,25 @@ function vTitle(){
   document.querySelectorAll('.roles input').forEach(r=>r.addEventListener('change',()=>document.querySelectorAll('.roles .opt').forEach(o=>o.classList.toggle('sel',o.querySelector('input').checked))));
   document.getElementById('start').addEventListener('submit', e=>{
     e.preventDefault(); const f=new FormData(e.target);
-    S.name = f.get('name').trim() || 'Revizor'; S.team = f.get('team').trim(); S.role = f.get('role') || 'klinika'; S.started = true; save(); go('map');
+    S.name = f.get('name').trim() || 'Revizor'; S.team = f.get('team').trim(); S.role = f.get('role') || 'klinika'; S.started = true; const first = S.guide===undefined; if(first) S.guide = true; save(); go('map'); if(first) intro();
   });
+}
+
+/* ---------- průvodce ---------- */
+function intro(){
+  modal(`<h2>Jak se hraje (1 minuta čtení)</h2>
+  <ol class="howto">
+   <li><b>Vyber si spis.</b> Každá karta na mapě je jeden skutečný případ z předmětu. Začni <b>Týdnem 1</b>, je to krátký tutoriál.</li>
+   <li><b>Přečti si zadání.</b> Dozvíš se, co se v případu stalo a co máš zjistit.</li>
+   <li><b>Objednej expertizy.</b> Máš omezený rozpočet bodů. Každá expertiza ti dá podklady (tabulky, data) a odemkne úlohy, které z nich vycházejí. Na všechno nebude.</li>
+   <li><b>Řeš úlohy.</b> Vlevo jsou podklady, vpravo otázky. Vyber odpověď nebo spočítej číslo a klikni na <b>Ověřit</b>. Máš dva pokusy.</li>
+   <li><b>Odpověz protistraně a komisi.</b> Vybereš nejlepší argument. Pak uvidíš, co se ve skutečnosti stalo, a dostaneš body.</li>
+  </ol>
+  <p class="small muted">Po šesti uzavřených spisech se otevře finále před komisí. Pokyn „Co teď udělat“ tě provede každým krokem; vypnout ho můžeš na mapě.</p>`);
+}
+function guide(text){
+  if(S.guide===false) return '';
+  return `<div class="guide" role="note"><b>Co teď udělat:</b> ${text}</div>`;
 }
 
 /* ---------- map ---------- */
@@ -128,11 +145,12 @@ function vMap(){
     <div style="min-width:240px"><div class="small muted">Uzavřeno ${t.done} z ${M.length}</div><div class="progressbar"><span style="width:${t.done/M.length*100}%"></span></div></div>
   </div>
   <div class="filter" role="group" aria-label="Filtr podle tématu">${['Vše',...Object.keys(TOPICS)].map(k=>`<button class="btn ${(S.filter||'Vše')===k?'':'ghost'}" data-filter="${k}">${k}</button>`).join('')}</div>
+  ${S.guide!==false ? `<div class="guide" role="note"><b>Co teď udělat:</b> ${t.done===0 ? 'klikni na kartu <b>Týden 1 – Kartotéka Kliniky</b> (označená „Začni zde“). Je to krátký tutoriál, který tě naučí ovládání.' : 'otevři další spis. Doporučené pořadí jde po týdnech, ale můžeš si vybrat podle tématu filtrem níže. Finále se otevře po 6 spisech.'} <button class="linkbtn" id="howto">Jak se hraje?</button> <button class="linkbtn" id="noguide">Skrýt průvodce</button></div>` : `<p class="small"><button class="linkbtn" id="yesguide">Zobrazit průvodce</button> · <button class="linkbtn" id="howto">Jak se hraje?</button></p>`}
   <div class="timeline">
   ${M.filter(m=>!S.filter||S.filter==='Vše'||m.id==='finale'||TOPICS[S.filter].includes(m.id)).map(m=>{ const s=S.missions[m.id]; const locked = m.id==='finale' && !finOpen; const pct = s&&s.done? s.score/Math.max(1,s.max-(s.lockedPts||0))*100 : 0;
     return `<button class="mcard ${s&&s.done?'done':''} ${locked?'locked':''}" data-open="${m.id}" ${locked?'aria-disabled="true"':''}>
       ${s&&s.done?`<span class="done-stamp stamp ok" style="font-size:.7rem">Uzavřeno</span>`:''}
-      <span class="wk">${esc(m.week)}</span>
+      <span class="wk">${esc(m.week)}${m.id==='t01'&&t.done===0?' <span class="tag red">Začni zde</span>':''}</span>
       <h3>${esc(m.title)}</h3>
       <span class="guest">${esc(m.guest)}</span>
       <span class="row" style="gap:4px">${m.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</span>
@@ -146,6 +164,9 @@ function vMap(){
   app.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{
     const id=b.dataset.open; if(id==='finale' && !finOpen){ toast('Komise čeká, až uzavřeš alespoň 6 spisů.'); return; } go('mission', id);
   }));
+  const hb=document.getElementById('howto'); if(hb) hb.addEventListener('click',intro);
+  const ng=document.getElementById('noguide'); if(ng) ng.addEventListener('click',()=>{ S.guide=false; save(); render(); });
+  const yg=document.getElementById('yesguide'); if(yg) yg.addEventListener('click',()=>{ S.guide=true; save(); render(); });
   app.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{ S.filter=b.dataset.filter; save(); render(); }));
   document.getElementById('rapid').addEventListener('change',e=>{ S.rapid=e.target.checked; Object.values(S.missions).forEach(x=>{ delete x.deadline; delete x.pausedLeft; }); save(); toast(S.rapid?'Rychlý soud zapnut: 60 minut na analýzu spisu.':'Rychlý soud vypnut.'); });
   document.getElementById('chrole').addEventListener('click',()=>{
@@ -178,6 +199,15 @@ function vMission(id){
     <ol class="steps">${steps}</ol>
     <div id="phase"></div>`;
   const P = document.getElementById('phase');
+  const G = [
+    'přečti si zadání vlevo a pokyn vpravo. Pak klikni dole na červené tlačítko.',
+    'objednej expertizy tlačítkem <b>Objednat</b>, dokud ti nedojde rozpočet (vpravo nahoře). Každá expertiza odemkne úlohy a přidá podklady. Až budeš mít vybráno, klikni dole na červené tlačítko.',
+    'vlevo máš podklady (tabulky a texty z expertiz), vpravo úlohy. U každé úlohy vyber odpověď nebo napiš číslo (desetinná čárka je v pořádku) a klikni na <b>Ověřit</b>. Šedé úlohy jsou zamčené, protože jsi nekoupil(a) potřebnou expertizu. Počítat můžeš v panelu <b>Kalkulačky</b>. Až budeš hotov(a), klikni dole na červené tlačítko.',
+    'protistrana napadá tvůj závěr. Vyber argument, který podle tebe nejlépe obstojí, a pak pokračuj.',
+    'přečti si, co se v případu skutečně stalo potom, a odpověz na otázku komise. Pak uzavři spis.',
+    'hotovo. Podívej se na body a hlavní poučení a vrať se na mapu ke spisu dalšímu.'
+  ];
+  if(S.guide!==false) document.getElementById('phase').insertAdjacentHTML('beforebegin', guide(G[phase]));
   [phBrief, phShop, phAnalysis, phAttack, phExpost, phResult][phase](m, s, P);
 }
 function next(m,s){ s.phase++; if(s.phase===1 && m.noShop) s.phase=2; if(s.phase===3 && !m.attack) s.phase=4; save(); go('mission', m.id); }
