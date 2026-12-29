@@ -200,7 +200,7 @@ function vMission(id){
     <div id="phase"></div>`;
   const P = document.getElementById('phase');
   const G = [
-    'přečti si zadání vlevo a pokyn vpravo. Pak klikni dole na červené tlačítko.',
+    'přečti si rámeček Případ v kostce, ten ti řekne, o co jde. Podrobnosti pod ním můžeš jen přelétnout. Pak klikni dole na červené tlačítko.',
     'objednej expertizy tlačítkem <b>Objednat</b>, dokud ti nedojde rozpočet (vpravo nahoře). Každá expertiza odemkne úlohy a přidá podklady. Až budeš mít vybráno, klikni dole na červené tlačítko.',
     'vlevo máš podklady (tabulky a texty z expertiz), vpravo úlohy. U každé úlohy vyber odpověď nebo napiš číslo (desetinná čárka je v pořádku) a klikni na <b>Ověřit</b>. Šedé úlohy jsou zamčené, protože jsi nekoupil(a) potřebnou expertizu. Počítat můžeš v panelu <b>Kalkulačky</b>. Až budeš hotov(a), klikni dole na červené tlačítko.',
     'protistrana napadá tvůj závěr. Vyber argument, který podle tebe nejlépe obstojí, a pak pokračuj.',
@@ -217,10 +217,15 @@ function spent(m,s){ return s.bought.reduce((a,id)=>a+(m.expertises.find(e=>e.id
 function disabledExp(m){ return (m.event && m.event.effect && m.event.effect.disable) || []; }
 
 function phBrief(m,s,P){
+  const K = (window.CONTEXT&&window.CONTEXT.brief||{})[m.id];
   P.innerHTML = `
-  <div class="grid g2">
+  ${K?`<div class="card kostka"><h2>Případ v kostce</h2><dl>
+    <dt>Co se stalo</dt><dd>${K.co}</dd><dt>Kdo jsi</dt><dd>${K.ty}</dd>
+    <dt>Na co máš odpovědět</dt><dd><b>${K.otazka}</b></dd><dt>Co na konci budeš mít</dt><dd>${K.vysledek}</dd></dl>
+    <p class="small muted" style="margin:8px 0 0">Níže jsou podrobnosti. Nemusíš jim hned rozumět, potřebné údaje dostaneš v dalších krocích.</p></div>`:''}
+  <div class="grid g2" style="margin-top:16px">
     <div class="card briefing">
-      <h2>Zadání spisu</h2>
+      <h3>Podrobnosti ke spisu</h3>
       ${m.briefing}
       ${m.role?`<p><span class="tag blue">Role ve spisu</span> ${m.role}</p>`:''}<p class="small muted"><span class="tag">${ROLES[role()].name}</span> ${ROLES[role()].view} Bonus: ${ROLES[role()].bonus}.</p>
     </div>
