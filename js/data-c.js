@@ -18,9 +18,9 @@ MISSIONS.push({
  ],
  tasks:[
   {id:'a', type:'num', points:8, needs:'hhi', q:'HHI před fúzí?', answer:2250, tol:5, unit:'', dec:0, explain:'625 + 225 + 900 + 400 + 100 = 2 250.'},
-  {id:'b', type:'num', points:10, needs:'hhi', q:'Delta HHI fúze?', answer:750, tol:5, unit:'', dec:0, hint:'Δ = 2 × s1 × s2', explain:'2 × 25 × 15 = 750. HHI po fúzi = 3 000.'},
+  {id:'b', type:'num', points:10, needs:'hhi', q:'Delta HHI fúze?', answer:750, tol:5,mistakes:[{v:3000,tol:5,msg:'To je HHI po fúzi. Delta je rozdíl: 2 × 25 × 15.'},{v:375,tol:5,msg:'Delta je 2 × s1 × s2, nezapomeň na dvojku.'}], unit:'', dec:0, hint:'Δ = 2 × s1 × s2', explain:'2 × 25 × 15 = 750. HHI po fúzi = 3 000.'},
   {id:'c', type:'mc', points:10, needs:'hhi', q:'Co z koncentrace plyne pro řízení?', options:['Bezpečný přístav, fáze I bez problémů','HHI po fúzi nad 2 000 a delta 750 – úřad bude mít obavy; je třeba ekonomický argument nebo závazky','Fúze je automaticky zakázána','HHI se u fúzí nepoužívá'], correct:1, explain:'Prahy jsou jen první síto. Konečné posouzení stojí na účincích (diverze, lokální překryvy).'},
-  {id:'d', type:'num', points:12, needs:'dr', q:'GUPPI pro Zdravou lékárnu (v %)?', answer:12, tol:0.2, unit:'%', dec:1, explain:'0,30 × 0,40 × 1 = 12 %. Obvyklý orientační práh je kolem 5–10 %, GUPPI 12 % signalizuje významný tlak na zvýšení cen.'},
+  {id:'d', type:'num', points:12, needs:'dr', q:'GUPPI pro Zdravou lékárnu (v %)?', answer:12, tol:0.2,mistakes:[{v:0.12,tol:0.005,msg:'Zadal(a) jsi desetinné číslo. Odpověď chceme v procentech: 0,12 = 12 %.'},{v:30,tol:0.2,msg:'To je jen diversion ratio. GUPPI ho násobí marží druhé strany.'}], unit:'%', dec:1, explain:'0,30 × 0,40 × 1 = 12 %. Obvyklý orientační práh je kolem 5–10 %, GUPPI 12 % signalizuje významný tlak na zvýšení cen.'},
   {id:'e', type:'mc', points:12, needs:'local', q:'Jaké závazky nabídneš?', options:['Behaviorální: neměnit ceny po dobu 2 let','Strukturální: odprodej 14 lékáren Zdravé lékárny v 6 kritických oblastech vhodnému kupci (up-front buyer)','Žádné, efektivity vše vyváží','Odprodej celé Zdravé lékárny'], correct:1,
    explain:'Strukturální závazek cílený na kritické oblasti, jako u EG/OMV (odprodej 48 čerpacích stanic). Cenové závazky se těžko monitorují.'},
   {id:'f', type:'mc', kind:'trap', points:10, needs:'eff', q:'Jak naložíš s tvrzenými efektivitami 2 %?', options:['Uvedu celé 2 % jako hlavní argument','Uplatním jen doloženou polovinu (1 %), ukážu, že je specifická pro fúzi a přenese se na spotřebitele; nebudu na ní stavět celou obhajobu','Efektivity se ve fúzích nikdy neuznávají','Uvedu 4 %, aby bylo z čeho slevit'], correct:1,
@@ -54,7 +54,13 @@ MISSIONS.push({
  expertises:[
   {id:'prazdroj', name:'Spis Plzeňský Prazdroj / Radegast', cost:3, desc:'Pivní smlouvy 2001–2006.', reveal:`<p>Desetileté exkluzivní pivní smlouvy s hospodami. Pokuta <b>2,3 mil. Kč</b> (2003). Podíl PP na trhu ~<b>45 %</b>, ale smlouvy vázaly <b>méně než 5 %</b> trhu a <b>více než 70 %</b> odbytových míst bylo volných.</p><p>Výsledek (individuální výjimka 2006): exkluzivita max. <b>70 %</b> historických odběrů, max. <b>5 let</b>, výpovědní lhůta <b>3 měsíce</b>.</p>`},
   {id:'fashion', name:'Spis Fashion Arena Prague Outlet', cost:3, desc:'Radius clauses v nájemních smlouvách 2017–2019.', reveal:`<p>Nájemci (značky) se zavázali neotevřít prodejnu v určitém okruhu od outletu. Prvoinstanční závěr: dohoda s cílem narušit soutěž. Předseda ÚOHS rozhodnutí zrušil – chyběla analýza uzavření trhu. Po provedené foreclosure analýze bylo řízení v prosinci 2019 <b>zastaveno</b>.</p>`},
-  {id:'cases', name:'Sada klientských ujednání', cost:3, desc:'Šest dohod k posouzení.', reveal:`<p>Viz úloha s tříděním. U všech je podíl odběratele pod 30 %.</p>`},
+  {id:'cases', name:'Sada klientských ujednání', cost:3, desc:'Šest dohod k posouzení.', reveal:`<div class="tablewrap"><table><tr><th>#</th><th>Klient a produkt</th><th class="n">Podíl dodavatele</th><th class="n">Podíl odběratele</th><th>Klíčové ujednání</th></tr>
+ <tr><td>1</td><td>Kávovary – síť kaváren</td><td class="n">25 %</td><td class="n">12 %</td><td>Exkluzivní odběr kávy na 4 roky</td></tr>
+ <tr><td>2</td><td>Kočárky – e-shopy</td><td class="n">20 %</td><td class="n">8 %</td><td>„Prodejní cena nesmí klesnout pod ceník MOC“</td></tr>
+ <tr><td>3</td><td>Kosmetika – drogerie</td><td class="n">18 %</td><td class="n">22 %</td><td>Maximální prodejní cena, doporučené ceny bez sankcí</td></tr>
+ <tr><td>4</td><td>Pivo – hospody</td><td class="n">22 %</td><td class="n">1 %</td><td>Zákaz čepovat jiné pivo po dobu 7 let</td></tr>
+ <tr><td>5</td><td>Zemědělské stroje – dealer</td><td class="n">35 %</td><td class="n">15 %</td><td>Výhradní distribuce v kraji</td></tr>
+ <tr><td>6</td><td>Hodinky – prodejci</td><td class="n">15 %</td><td class="n">5 %</td><td>Úplný zákaz prodeje přes internet</td></tr></table></div><p class="small muted">${HD}</p>`},
   {id:'rpm', name:'RPM: přínosy a náklady', cost:2, desc:'Ekonomická debata z přednášky.', reveal:`<p>Přínosy: řešení free-ridingu na službách (Telser), podpora vstupu nového produktu, odstranění <b>dvojí marže</b> (to ale řeší maximální RPM nebo závazek minimálního odběru). Náklady: usnadnění koluze mezi dodavateli nebo prodejci, ochrana neefektivních prodejců, vyšší ceny. Kindl: bylo by vhodné opustit koncept RPM jako tvrdého omezení pro účely pravidla de minimis.</p>`}
  ],
  tasks:[
@@ -95,12 +101,12 @@ MISSIONS.push({
  expertises:[
   {id:'loyal', name:'Data věrnostních karet', cost:3, desc:'Kam jezdí zákazníci tankovat (postup BKartA v EG/OMV).', reveal:`<p>Postup BKartA: PSČ zákazníků každé stanice, vzdálenost od stanice k těžišti PSČ, seřazení podle doby jízdy a kumulativní podíl tržeb. Průměr přes stanice → zvolené jednotné poloměry <b>20 a 30 minut jízdy</b>. ${HD} V regionu dosahuje 80 % tržeb do 18 minut.</p>`},
   {id:'iso', name:'Stanice v 20min izochroně', cost:3, desc:'Stanice dosažitelné do 20 minut od stanice Benz v Lindau. '+HD, reveal:`<div class="tablewrap"><table><tr><th>Stanice</th><th>Vlastník</th><th class="n">Min. jízdy</th><th class="n">Tržby (mil. €)</th></tr>
-   <tr><td>Benz Lindau (cíl)</td><td>Benz</td><td class="n">0</td><td class="n">4</td></tr><tr><td>Alpa Nord</td><td>Alpa</td><td class="n">6</td><td class="n">5</td></tr><tr><td>Alpa Hafen</td><td>Alpa</td><td class="n">12</td><td class="n">3</td></tr><tr><td>Benz Ost</td><td>Benz</td><td class="n">15</td><td class="n">2</td></tr><tr><td>Shell Wangen</td><td>Shell</td><td class="n">14</td><td class="n">4</td></tr><tr><td>Jet Autobahn (protisměr)</td><td>Jet</td><td class="n">9</td><td class="n">2</td></tr></table></div><p class="small muted">Jet leží na odpočívadle v protisměru dálnice, z města dostupný jen přes 9 minut objížďky.</p>`},
+   <tr><td>Benz Lindau (cíl)</td><td>Benz</td><td class="n">0</td><td class="n">4</td></tr><tr><td>Alpa Nord</td><td>Alpa</td><td class="n">6</td><td class="n">5</td></tr><tr><td>Alpa Hafen</td><td>Alpa</td><td class="n">12</td><td class="n">3</td></tr><tr><td>Benz Ost</td><td>Benz</td><td class="n">15</td><td class="n">2</td></tr><tr><td>Shell Wangen</td><td>Shell</td><td class="n">14</td><td class="n">4</td></tr><tr><td>Jet Autobahn (protisměr)</td><td>Jet</td><td class="n">9</td><td class="n">2</td></tr></table></div><p class="small muted">Jet leží na odpočívadle v protisměru dálnice, z města dostupný jen přes 9 minut objížďky.</p><div data-widget="lindau"></div>`},
   {id:'survey', name:'Výstupní šetření zákazníků', cost:4, desc:'Diverze podle vzdálenosti (postup CMA v Sainsbury’s/Asda).', reveal:`<p>CMA vážila spádové oblasti podle diferenciace, velikosti a vzdálenosti a počítala GUPPI po prodejnách. ${HD} V Lindau: kdyby stanice Benz zavřela, 41 % zákazníků by šlo k Alpa Nord, 6 % k Jet Autobahn.</p>`},
   {id:'coord', name:'Cenová data stanic', cost:2, desc:'Hodinové ceny, pořadí a načasování změn.', reveal:`<p>${HD} Alpa mění ceny první, ostatní do 30 minut následují. Stejná trojice konkurentů se opakuje ve 9 z 11 oblastí regionu. Cenové cykly s týdenní periodou.</p>`}
  ],
  tasks:[
-  {id:'a', type:'num', points:12, needs:'iso', q:'Společný podíl Alpa + Benz na tržbách v 20min izochroně (všechny stanice v tabulce, v %)?', answer:70, tol:0.3, unit:'%', dec:1, hint:'Alpa 5 + 3, Benz 4 + 2, celkem 20.', explain:'(8 + 6) / 20 = 70 %.'},
+  {id:'a', type:'num', points:12, needs:'iso', q:'Společný podíl Alpa + Benz na tržbách v 20min izochroně (všechny stanice v tabulce, v %)?', answer:70, tol:0.3,mistakes:[{v:77.8,tol:0.3,msg:'Vyřadil(a) jsi stanici Jet. Tady se zatím ptáme na všechny stanice v tabulce, Jet řeší další úloha.'},{v:40,tol:0.3,msg:'To je jen podíl Alpa. Přičti stanice Benz.'}], unit:'%', dec:1, hint:'Alpa 5 + 3, Benz 4 + 2, celkem 20.', explain:'(8 + 6) / 20 = 70 %.'},
   {id:'b', type:'mc', points:10, needs:'iso', q:'Je oblast kritická podle pravidla „společný podíl nad 40 % a přírůstek nad 20 p. b.“?', options:['Ne, přírůstek je jen 10 p. b.','Ano: podíl 70 %, přírůstek (podíl Benz) 30 p. b.','Nelze určit','Ano, ale jen kvůli Shell'], correct:1, explain:'Benz přináší 6 z 20 = 30 p. b. Oblast je kritická.'},
   {id:'c', type:'mc', kind:'trap', points:12, needs:'iso', q:'Stanice Jet je 9 minut jízdy daleko, ale na odpočívadle v protisměru dálnice. Co s ní?', options:['Ponechat, je v izochroně','Zvážit vyloučení nebo nižší váhu: spotřebitel ji jako substitut nevnímá (nevýhodná dostupnost), zahrnutím by se podíl stran podhodnotil','Přičíst ji k Alpa','Zdvojnásobit její váhu'], correct:1,
    explain:'Schwarz: některé stanice jsou neintuitivně dostupné (druhá strana dálnice), spotřebitel je nevnímá jako substituty a jejich zahrnutí podhodnocuje podíl stran. Bez Jet je společný podíl 14/18 = 77,8 %.'},
@@ -200,27 +206,54 @@ window.LIBRARY = [
 
 /* ===== KALKULAČKY ===== */
 window.TOOLS = [
- {name:'Kritická ztráta', note:'Pro zdražení X a marži m. Porovnej se skutečnou ztrátou.', fields:[{k:'x',l:'Zdražení X (%)',v:'10'},{k:'m',l:'Marže m (%)',v:'40'},{k:'al',l:'Skutečná ztráta (%)',v:'4,54'}],
-  calc:(v,f)=>{ const x=v.x/100, m=v.m/100; const r=x/(x+m)*100, l=x/(2*x+m)*100; return `Rovnovážná CL: ${f(r)} %<br>Lineární (max. zisku): ${f(l)} %<br>${v.al<l?'Skutečná ztráta je nižší → zdražení ziskové, trh nerozšiřovat':'Skutečná ztráta je vyšší → rozšířit kandidátský trh'}`; }},
+ {name:'Kritická ztráta', note:'Pro zdražení X a marži m. Porovnej se skutečnou ztrátou. Vzorce odpovídají tabulce z přednášky M. Kvizdy.', fields:[{k:'x',l:'Zdražení X (%)',v:'10'},{k:'m',l:'Marže m (%)',v:'40'},{k:'al',l:'Skutečná ztráta (%)',v:'4,54'}],
+  calc:(v,f)=>{ const x=v.x/100, m=v.m/100; const r=x/(x+m)*100, l=x/(2*x+m)*100, iso=(1-Math.pow(1+x, -(1+x)/(x+m)))*100; const lo=Math.min(r,l,iso);
+   return `Rovnovážná CL = X/(X+m): ${f(r)} %<br>Lineární poptávka X/(2X+m): ${f(l)} %<br>Isoelastická 1−(1+X)^−(1+X)/(X+m): ${f(iso)} %<br>${v.al<lo?'Skutečná ztráta je nižší než všechny CL → zdražení ziskové, trh nerozšiřovat':v.al>Math.max(r,l,iso)?'Skutečná ztráta je vyšší → rozšířit kandidátský trh':'Výsledek závisí na tvaru poptávky – diskutuj'}`; }},
  {name:'Diversion ratio ze šetření', note:'Přepočet odpovědí „nevím“.', fields:[{k:'sw',l:'Podíl přecházejících k jinému konkurentovi (%)',v:'26,4'},{k:'to',l:'Z nich k cílovému konkurentovi (%)',v:'51'},{k:'dk',l:'Nevím (%)',v:'39'}],
   calc:(v,f)=>{ const adj=v.to/(100-v.dk); return `Upravený podíl: ${f(adj*100,1)} %<br>DR: ${f(adj*v.sw,1)} %`; }},
  {name:'UPP / GUPPI', note:'UPP = DR × marže × cena − efektivity; GUPPI = DR × marže × poměr cen.', fields:[{k:'dr',l:'DR (%)',v:'23,2'},{k:'m',l:'Marže druhé strany (%)',v:'20'},{k:'p',l:'Cena druhé strany',v:'5,95'},{k:'p0',l:'Vlastní cena',v:'5,95'},{k:'e',l:'Efektivity (v peněžních jednotkách)',v:'0,15'}],
   calc:(v,f)=>{ const val=v.dr/100*v.m/100*v.p; return `Hodnota odkloněných prodejů: ${f(val,3)}<br>UPP: ${f(val-v.e,3)} ${val-v.e>0?'(tlak na zvýšení ceny)':'(bez tlaku)'}<br>GUPPI: ${f(v.dr*v.m/100*v.p/v.p0,1)} %`; }},
- {name:'HHI a delta fúze', note:'Zadej podíly oddělené středníkem; první dva jsou slučující se strany.', fields:[{k:'s',l:'Podíly (%)',v:'25; 15; 30; 20; 10'}],
-  calc:(v,f)=>{ return '–'; }, raw:true},
- {name:'Margin squeeze (AEC)', note:'Spread dominantu vs. náklady stejně efektivního konkurenta.', fields:[{k:'r',l:'Maloobchodní cena',v:'833'},{k:'w',l:'Velkoobchodní cena vstupu',v:'800'},{k:'c',l:'Navazující náklady konkurenta',v:'200'}],
-  calc:(v,f)=>{ const s=v.r-v.w; return `Spread: ${f(s)}<br>${s>=v.c?'Konkurent pokryje náklady – squeeze neprokázán':'Spread nepokryje náklady – indicie margin squeeze'} (rozdíl ${f(s-v.c)})`; }},
+ {name:'HHI a delta fúze', note:'Zadej podíly oddělené středníkem; první dva jsou slučující se strany.', fields:[{k:'s',l:'Podíly (%)',v:'25; 15; 30; 20; 10',text:true}],
+  calc:(v,f,raw)=>{ const arr=String(raw.s||'').split(';').map(x=>Number(String(x).trim().replace(',','.'))).filter(x=>!isNaN(x)&&String(x)!=='');
+   if(arr.length<2) return 'Zadej alespoň dva podíly.';
+   const pre=arr.reduce((a,x)=>a+x*x,0), d=2*arr[0]*arr[1], sum=arr.reduce((a,x)=>a+x,0);
+   return `HHI před: ${f(pre,0)}<br>Delta: ${f(d,0)}<br>HHI po: ${f(pre+d,0)}${Math.abs(sum-100)>0.5?`<br><span class="small">Pozor: podíly dávají ${f(sum,1)} %</span>`:''}`; }},
+ {name:'Margin squeeze (vlastní marže dominantu)', note:'Pokryje maloobchodní cena minus navazující náklady dominantu velkoobchodní cenu, kterou účtuje konkurentům? (příklad Chini: 833 − 800 vs. 200)', fields:[{k:'r',l:'Maloobchodní cena dominantu',v:'833'},{k:'c',l:'Navazující (maloobchodní) náklady dominantu',v:'800'},{k:'w',l:'Velkoobchodní cena přístupu',v:'200'}],
+  calc:(v,f)=>{ const s=v.r-v.c; return `Maloobchodní marže: ${f(s)}<br>${s>=v.w?'Marže pokryje velkoobchodní cenu – squeeze neprokázán':'Marže nepokryje velkoobchodní cenu – indicie margin squeeze'} (rozdíl ${f(s-v.w)})`; }},
  {name:'Síťový poplatek za kWh', note:'Velkoobchod účtovaný za kW příkonu za hodinu.', fields:[{k:'t',l:'Tarif (Kč/kW/h)',v:'0,8'},{k:'u',l:'Vytížení (%)',v:'25'}],
   calc:(v,f)=>`Síť: ${f(v.t/(v.u/100))} Kč/kWh` },
- {name:'Markdown práce', note:'μm = θm·PQ/PM; μl = θl·PQ/wL/μm; ε = 1/(μl − 1).', fields:[{k:'tl',l:'θl',v:'0,6'},{k:'tm',l:'θm',v:'0,5'},{k:'pq',l:'PQ',v:'100'},{k:'pm',l:'PM',v:'40'},{k:'wl',l:'wL',v:'30'}],
-  calc:(v,f)=>{ const mm=v.tm*v.pq/v.pm, ml=v.tl*v.pq/v.wl/mm; return `μm = ${f(mm)}<br>μl = ${f(ml)}<br>ε ≈ ${ml>1?f(1/(ml-1)):'∞ (bez monopsonní síly)'}`; }},
+ {name:'Markdown práce', note:'μm = θm·PQ/PM; μl = θl·PQ/wL/μm = 1 + 1/ε. (PMÚ zapisuje e + 1, kde e = 1/ε je inverzní elasticita.)', fields:[{k:'tl',l:'θl',v:'0,6'},{k:'tm',l:'θm',v:'0,5'},{k:'pq',l:'PQ',v:'100'},{k:'pm',l:'PM',v:'40'},{k:'wl',l:'wL',v:'30'}],
+  calc:(v,f)=>{ const mm=v.tm*v.pq/v.pm, ml=v.tl*v.pq/v.wl/mm; return `μm = ${f(mm)}<br>μl (markdown) = ${f(ml)}<br>e (inverzní, značení PMÚ) = ${f(ml-1)}<br>ε (elasticita nabídky práce) ≈ ${ml>1?f(1/(ml-1)):'∞ (bez monopsonní síly)'}`; }},
  {name:'Overcharge', note:'Navýšení vůči kontrafaktuálu.', fields:[{k:'c',l:'Kartelová cena',v:'539'},{k:'k',l:'Kontrafaktuál',v:'339'}],
   calc:(v,f)=>`Overcharge: ${f((v.c-v.k)/v.k*100,1)} % kontrafaktuálu (${f((v.c-v.k)/v.c*100,1)} % kartelové ceny)` }
 ];
-// HHI potřebuje textové pole – přepis výpočtu
-window.TOOLS[3].calc = function(v,f){
-  const el = document.querySelector('[data-t="3"][data-k="s"]'); const arr = (el?el.value:'').split(';').map(x=>Number(String(x).trim().replace(',','.'))).filter(x=>!isNaN(x));
-  if(arr.length<2) return 'Zadej alespoň dva podíly.';
-  const pre = arr.reduce((a,s)=>a+s*s,0), d = 2*arr[0]*arr[1], post = pre + d, sum = arr.reduce((a,s)=>a+s,0);
-  return `HHI před: ${f(pre,0)}<br>Delta: ${f(d,0)}<br>HHI po: ${f(post,0)}${Math.abs(sum-100)>0.5?`<br><span class="small">Pozor: podíly dávají ${f(sum,1)} %</span>`:''}`;
+
+/* ===== INTERAKTIVNÍ WIDGETY ===== */
+window.WIDGETS = {
+ lindau(root){
+  // Schematický (fiktivní) náčrt: vzdálenost od středu = minuty jízdy, úhel je jen ilustrativní.
+  const st=[{n:'Benz Lindau (cíl)',o:'Benz',t:0,r:4,a:0},{n:'Alpa Nord',o:'Alpa',t:6,r:5,a:-60},{n:'Alpa Hafen',o:'Alpa',t:12,r:3,a:150},{n:'Benz Ost',o:'Benz',t:15,r:2,a:20},{n:'Shell Wangen',o:'Shell',t:14,r:4,a:110},{n:'Jet Autobahn',o:'Jet',t:9,r:2,a:-150,hw:true}];
+  const col={Alpa:'#2b4f7a',Benz:'#a8322a',Shell:'#9a6a12',Jet:'#4a5566'};
+  root.innerHTML=`<div class="widget"><div class="row" style="justify-content:space-between"><b>Interaktivní schéma spádové oblasti</b><span class="tag warn">schéma, ne mapa</span></div>
+   <svg viewBox="-170 -170 340 340" role="img" aria-label="Schéma stanic podle doby jízdy" style="width:100%;max-width:360px;display:block;margin:8px auto"></svg>
+   <label class="field"><span>Izochrona: <b class="mono" data-o="min">20</b> min jízdy</span><input type="range" min="10" max="30" step="1" value="20" data-i="min" aria-label="Izochrona v minutách"></label>
+   <label class="row small" style="margin-top:6px"><input type="checkbox" data-i="jet" checked> Zahrnout stanici Jet v protisměru dálnice</label>
+   <div class="out" data-o="res" style="margin-top:8px"></div>
+   <p class="small muted" style="margin-top:6px">Kritická oblast: společný podíl Alpa + Benz nad 40 % a přírůstek (podíl Benz) nad 20 p. b.</p></div>`;
+  const svg=root.querySelector('svg'), K=5;
+  const draw=()=>{
+   const mn=+root.querySelector('[data-i=min]').value, jet=root.querySelector('[data-i=jet]').checked;
+   root.querySelector('[data-o=min]').textContent=mn;
+   let h=`<line x1="-170" y1="-95" x2="170" y2="-40" stroke="#c9bfa6" stroke-width="14"/><text x="120" y="-62" font-size="10" fill="#7a8394">dálnice</text>
+    <circle r="${mn*K}" fill="rgba(43,79,122,.08)" stroke="#2b4f7a" stroke-dasharray="4 4"/>`;
+   const inc=st.filter(x=>x.t<=mn && (jet||!x.hw));
+   st.forEach(x=>{ const rad=x.a*Math.PI/180, X=Math.cos(rad)*x.t*K, Y=Math.sin(rad)*x.t*K, on=inc.includes(x);
+    h+=`<circle cx="${X}" cy="${Y}" r="${4+x.r*1.6}" fill="${col[x.o]}" opacity="${on?1:.25}"/><text x="${X+10}" y="${Y+4}" font-size="10" fill="#1c2633" opacity="${on?1:.45}">${x.n.replace(' (cíl)','')} · ${x.t}′</text>`; });
+   svg.innerHTML=h;
+   const tot=inc.reduce((a,x)=>a+x.r,0), al=inc.filter(x=>x.o==='Alpa').reduce((a,x)=>a+x.r,0), be=inc.filter(x=>x.o==='Benz').reduce((a,x)=>a+x.r,0);
+   const sh=(al+be)/tot*100, inc2=be/tot*100, crit=sh>40&&inc2>20;
+   root.querySelector('[data-o=res]').innerHTML=`Tržby v oblasti: ${tot} mil. € · Alpa ${(al/tot*100).toFixed(1).replace('.',',')} % · Benz ${inc2.toFixed(1).replace('.',',')} %<br>Společný podíl: <b>${sh.toFixed(1).replace('.',',')} %</b> → ${crit?'<span style="color:var(--stamp)">kritická oblast</span>':'není kritická'}`;
+  };
+  root.querySelectorAll('input').forEach(i=>i.addEventListener('input',draw)); draw();
+ }
 };
