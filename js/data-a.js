@@ -17,7 +17,7 @@ MISSIONS.push({
  <tr><td>3</td><td>Dálková železniční doprava Praha–Ostrava – podezření na nepřiměřeně nízké ceny ČD, zneužití neprokázáno</td></tr>
  <tr><td>4</td><td>Google Merchant Center – soutěžní advokacie, Google přijal opatření, úřad věc uzavřel</td></tr></table></div>`}],
  expertises:[
-  {id:'zad', name:'Zadání projektů (PDF)', cost:2, desc:'Podrobné zadání čtyř spisů s klíčovými otázkami.', reveal:`<ul>
+  {id:'zad', name:'Zadání projektů 2025', cost:2, desc:'Podrobné zadání čtyř spisů s klíčovými otázkami. Obsah se po objednání zobrazí přímo ve hře.', reveal:`<ul>
    <li><b>Autobusové stanice:</b> lokální monopol? Substituce služeb autobusové stanice, komplexní ekonomická a právní argumentace.</li>
    <li><b>Electrolux:</b> Ovlivnilo vydané rozhodnutí maloobchodní ceny elektrospotřebičů?</li>
    <li><b>Praha–Ostrava:</b> Relativně dlouhý proces ukončený až v roce 2023. Ovlivňuje osvobození cenovou strategii na trati?</li>

@@ -240,7 +240,7 @@ function phShop(m,s,P){
   P.innerHTML = `
   ${event}
   <div class="row" style="justify-content:space-between;margin-bottom:12px">
-    <div><h2 style="margin:0">Rozpočet expertiz</h2><p class="muted" style="margin:.2em 0 0">Na všechno nebude. Každá nekoupená expertiza zamkne část analýzy. Nevyčerpané body (max. 3) se počítají jako bonus za proporcionalitu.</p></div>
+    <div><h2 style="margin:0">Rozpočet expertiz</h2><p class="muted" style="margin:.2em 0 0">Expertizy nejsou soubory ke stažení: po objednání se jejich obsah (tabulky, data, texty) objeví v datové místnosti v dalším kroku. Na všechno nebude. Každá nekoupená expertiza zamkne část analýzy. Nevyčerpané body (max. 3) se počítají jako bonus za proporcionalitu.</p></div>
     <div class="card" style="padding:10px 16px;text-align:center"><div class="small muted">Zbývá</div><div class="budget">${B-used} / ${B}</div></div>
   </div>
   <div class="shop">
